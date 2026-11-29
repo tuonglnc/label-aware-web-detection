@@ -12,7 +12,7 @@ def write_chapter4(r, FIG, ART):
     r.box("Chương này trả lời ba câu hỏi nghiên cứu bằng số liệu: [b]RQ1[/b] ví dụ giống nhất có hay khác nhãn không "
           "(mục 4.3); [b]RQ2[/b] xếp hạng lại ví dụ theo nhãn dự đoán có cải thiện Macro-F1 và giảm báo nhầm Normal so với "
           "B và BAL không, và tốn thêm gì (mục 4.4–4.7); [b]RQ3[/b] nhãn dự đoán đúng hay sai thì ảnh hưởng thế nào "
-          "(mục 4.4, 4.7, 4.8). Đọc nhanh: mục 4.4 (kết quả chính), 4.7 (kết quả có đáng tin không) và 4.10 (tóm tắt).")
+          "(mục 4.4, 4.7, 4.8). Đọc nhanh: mục 4.4 (kết quả chính), 4.7 (kết quả có đáng tin không) và 4.11 (tóm tắt).")
 
     # ------------------------------------------------------------------ 4.1
     r.h2("Dữ liệu thực nghiệm")
@@ -323,9 +323,15 @@ def write_chapter4(r, FIG, ART):
             [3.4, 2.8, 4.6, 4.7], size=11)
     r.p("Khi bỏ các yêu cầu Normal đáng ngờ, Macro-F1 của mọi phương án tăng khoảng 0,04 và tỷ lệ báo nhầm Normal của B "
         "giảm từ 30% xuống còn 0–6%. Thứ hạng giữa các phương án không thay đổi, nên nhãn nhiễu không làm đổi kết luận so "
-        "sánh; nó chỉ cho thấy các con số tuyệt đối bị kéo thấp bởi nhãn sai của bộ dữ liệu. Hạn chế của phân tích này là "
-        "bộ quy tắc được viết sau khi đã xem lỗi của B, và 36 yêu cầu đáng ngờ được đọc kiểm tra chưa được chuyên gia bảo "
-        "mật xác nhận.")
+        "sánh; nó chỉ cho thấy các con số tuyệt đối bị kéo thấp bởi nhãn sai của bộ dữ liệu.")
+    r.p("Để kiểm tra bộ quy tắc, hai thành viên nhóm rà thủ công và độc lập 36 yêu cầu Normal đáng ngờ trong các tập "
+        "validation và test, chỉ dựa trên nội dung yêu cầu, không xem dự đoán của mô hình. Cả hai cùng đánh giá 32 yêu cầu "
+        "chứa mã tấn công rõ ràng, phần lớn là chèn lệnh hệ điều hành như “;cat /etc/passwd;” hay “sleep(15)”, ngoài ra có "
+        "đường dẫn ngược kiểu Windows, thẻ script và chèn “Set-cookie:” vào đường dẫn. Không yêu cầu nào được đánh giá là "
+        "bình thường. Bốn yêu cầu còn lại có chuỗi “/etc/passwd” nằm như một đoạn đường dẫn mà không kèm lệnh, được ít nhất "
+        "một người đánh dấu là chưa chắc. Hai người đồng ý ở 35/36 yêu cầu (hệ số kappa của Cohen 0,84; Cohen, 1960). Hạn chế "
+        "của phân tích này là bộ quy tắc được viết sau khi đã xem lỗi của B, và việc rà soát do thành viên nhóm thực hiện, "
+        "chưa được chuyên gia bảo mật xác nhận.")
     r.h3("Thử bỏ ví dụ Normal sai nhãn khỏi kho ví dụ")
     r.p("Nhãn nhiễu cũng có mặt trong kho ví dụ. Nhóm vì vậy thử cách đơn giản nhất là bỏ các ví dụ Normal đáng ngờ khỏi "
         "kho (loại 139/500 ví dụ Normal) rồi chọn 4 ví dụ như B; phương án này được gọi là B-cleanpool. Giả thuyết và tiêu "
@@ -352,6 +358,62 @@ def write_chapter4(r, FIG, ART):
           "khâu chọn ví dụ chỉ chạm tới khoảng 16–18% câu lệnh nên khó vượt nhiễu cỡ 0,01.", title="Điều rút ra")
 
     # ------------------------------------------------------------------ 4.9
+    r.h2("So sánh với bộ phân loại có huấn luyện")
+    r.p("Mục này đặt kết quả của hướng dùng LLM cạnh một bộ phân loại có huấn luyện đơn giản. Đây là một mốc so sánh bổ sung, "
+        "nằm ngoài ba câu hỏi nghiên cứu, nhằm trả lời câu hỏi: với cùng 3.000 ví dụ có nhãn của pool, huấn luyện một bộ phân "
+        "loại có tốt hơn việc đưa ví dụ vào câu lệnh của LLM hay không.")
+    r.h3("Thiết lập")
+    r.p("Bộ phân loại là hồi quy logistic đa lớp (điều chuẩn L2, cài đặt trong scikit-learn; Pedregosa et al., 2011), huấn luyện "
+        "bằng đúng 3.000 ví dụ của pool. Đặc trưng là vector embedding all-MiniLM-L6-v2 đã dùng cho phần truy xuất (384 chiều, "
+        "cùng cách biểu diễn yêu cầu). Không dùng LLM và không gọi API. Tham số duy nhất được chọn là hệ số điều chuẩn C trong "
+        "lưới {0,01; 0,1; 1; 10; 100}, theo Macro-F1 trên tập validation (lần lượt 0,627; 0,704; 0,826; 0,844; 0,851), nên "
+        "C = 100. Giá trị tốt nhất nằm ở mép lưới đã khóa trước, vì vậy không loại trừ khả năng C lớn hơn cho điểm cao hơn một "
+        "chút.")
+    r.p("Cấu hình, lưới tham số, các dự đoán và tiêu chí so sánh được ghi vào tệp khóa và đẩy lên GitHub trước khi chạy các tập "
+        "test, theo cùng quy trình với các thí nghiệm khác. Phép so sánh chính là bộ phân loại với B trên cùng các yêu cầu, "
+        "bằng bootstrap ghép cặp và kiểm định McNemar. Các tập test và các lần chạy của B là những tập đã dùng ở các mục trước.")
+    r.h3("Kết quả")
+    r.table("baseline", "Bộ phân loại hồi quy logistic so với B trên các tập test",
+            ["Tập", "Số yêu cầu", "Hồi quy logistic", "B", "Chênh lệch (CI 95%)", "Chỉ PA đúng / chỉ B đúng", "p McNemar"],
+            [["Test 1–300", "300", "0,883", "0,881", "+0,002 [−0,040; +0,042]", "21 / 20", "1,000"],
+             ["Test 301–600", "300", "0,883", "0,869", "+0,013 [−0,031; +0,058]", "26 / 22", "0,665"],
+             ["Test mới", "300", "0,904", "0,833", "+0,071 [+0,031; +0,113]", "31 / 11", "0,003"],
+             ["[b]Gộp[/b]", "[b]900[/b]", "[b]0,890[/b]", "[b]0,861[/b]", "[b]+0,029 [+0,003; +0,053][/b]", "[b]78 / 53[/b]",
+              "[b]0,036[/b]"]],
+            [2.4, 1.4, 2.0, 1.2, 3.9, 2.4, 2.2], aligns=["left"] + ["center"] * 6, size=10)
+    r.p("Theo <<baseline>>, bộ phân loại có huấn luyện ngang B ở test 1–300 (0,883 so với 0,881) và test 301–600 (0,883 so "
+        "với 0,869), với khoảng tin cậy đều chứa 0. Ở tập test mới, bộ phân loại cao hơn B (0,904 so với 0,833; chênh lệch "
+        "+0,071; CI [+0,031; +0,113]; p = 0,003). Gộp 900 yêu cầu, chênh lệch là +0,029 (CI [+0,003; +0,053]; p McNemar = "
+        "0,036), ở mức vừa đủ ý nghĩa; phần lớn chênh lệch này đến từ tập test mới, nơi B cũng có điểm thấp nhất. So với kNN "
+        "không huấn luyện (gộp 900 yêu cầu: 0,756), bộ phân loại cao hơn rõ rệt (+0,134; CI [+0,108; +0,162]).")
+    r.p("FPR Normal của bộ phân loại là 28,0%, 24,0% và 14,0% trên ba tập, thấp hơn 30,0% và 32,0% của B ở hai tập đầu. F1 "
+        "theo lớp trên 900 yêu cầu gộp là: Normal 0,78; SQL Injection 0,83; Path Traversal 0,98; Code Injection 0,93; HTTP "
+        "Response Splitting 0,92; OS Command Injection 0,90. Normal vẫn là lớp có F1 thấp nhất, giống các phương án dùng LLM.")
+    r.table("baselinenoise", "Macro-F1 khi bỏ các yêu cầu Normal đáng ngờ khỏi tập đánh giá",
+            ["Tập", "Số yêu cầu còn lại", "Hồi quy logistic", "B"],
+            [["Test 1–300", "285", "0,904", "0,927"], ["Test 301–600", "286", "0,885", "0,910"],
+             ["Test mới", "284", "0,895", "0,872"]],
+            [4.0, 4.0, 3.8, 3.7], size=11)
+    r.h3("Diễn giải và giới hạn")
+    r.p("Kết quả cho thấy, trong phạm vi bộ dữ liệu này, một bộ phân loại có huấn luyện rất đơn giản trên cùng 3.000 ví dụ "
+        "không kém và có thể nhỉnh hơn phương án B. Đề tài vì vậy không kết luận rằng đưa ví dụ vào câu lệnh của LLM tốt hơn "
+        "việc huấn luyện một bộ phân loại. Mốc so sánh này cũng không làm thay đổi các kết luận ở những mục trước, vốn trả "
+        "lời câu hỏi nên chọn ví dụ thế nào khi đã dùng LLM mà không huấn luyện.")
+    r.p("Thứ hạng giữa bộ phân loại và B còn phụ thuộc vào nhãn Normal. Theo <<baselinenoise>>, khi bỏ các yêu cầu Normal bị "
+        "bộ quy tắc ở mục 4.8 đánh dấu, B cao hơn bộ phân loại ở hai trong ba tập, còn bộ phân loại cao hơn ở tập còn lại. "
+        "Một cách giải thích có thể là nhãn Normal của bộ dữ liệu nhiễu theo một quy ước ổn định mà bộ phân loại có huấn "
+        "luyện học được, trong khi LLM đánh giá theo nội dung yêu cầu nên báo các yêu cầu đó là tấn công. Cách giải thích này "
+        "phù hợp với số liệu nhưng chưa được kiểm chứng bằng thí nghiệm riêng.")
+    r.p("Mốc so sánh này có các giới hạn sau. Chỉ một mô hình tuyến tính và một loại đặc trưng được thử, nên kết quả không đại "
+        "diện cho mọi bộ phân loại có huấn luyện (ví dụ mô hình tinh chỉnh từ BERT). Hệ số C được chọn trên tập validation "
+        "nhỏ (200 yêu cầu) và nằm ở mép lưới. Pool chỉ có 3.000 ví dụ, trong khi bộ phân loại huấn luyện trên toàn bộ dữ liệu "
+        "có thể cho kết quả khác. Cuối cùng, hướng dùng LLM có những ưu điểm mà đề tài không đo, như không cần huấn luyện lại "
+        "hoặc thay đổi hành vi bằng cách đổi ví dụ.")
+    r.box("Một bộ phân loại hồi quy logistic có huấn luyện trên cùng 3.000 ví dụ ngang B ở hai tập và cao hơn ở tập còn lại "
+          "(gộp 900 yêu cầu: 0,890 so với 0,861). Đề tài không khẳng định LLM kèm ví dụ tốt hơn hướng có huấn luyện.",
+          title="Điều rút ra")
+
+    # ------------------------------------------------------------------ 4.10
     r.h2("Chi phí và sản phẩm")
     r.p("Toàn bộ thực nghiệm gồm hơn 12.000 lượt gọi LLM được ghi trong sổ chi phí, trên cả hai mô hình, tốn khoảng "
         "1,5–1,7 USD theo giá tham khảo. Sổ chi phí tính theo giá gấp đôi nên ghi khoảng 2,4 USD cho gpt-oss-20b và 0,9 USD "
@@ -362,7 +424,7 @@ def write_chapter4(r, FIG, ART):
         "họa (Streamlit). Trong ứng dụng, người dùng nhập một yêu cầu HTTP và xem cạnh nhau cách B và C chọn 4 ví dụ, nhãn "
         "dự đoán sơ bộ và nhãn LLM trả về. Ứng dụng có chế độ không cần API để trình diễn khi không có kết nối mạng.")
 
-    # ------------------------------------------------------------------ 4.10
+    # ------------------------------------------------------------------ 4.11
     r.h2("Tóm tắt chương")
     r.p("Về RQ1, khoảng 24% yêu cầu có ví dụ giống nhất mang nhãn khác, nặng nhất ở Normal và SQL Injection. Về RQ2, chọn "
         "ví dụ giống yêu cầu (B) cho kết quả cao hơn rõ rệt so với không có ví dụ hay ví dụ cố định, lặp lại trên bốn tập "
@@ -373,6 +435,9 @@ def write_chapter4(r, FIG, ART):
         "nhưng chưa đủ bằng chứng. LLM dao động khoảng 0,01 Macro-F1 giữa hai lần chạy. Nhãn Normal của bộ dữ liệu có nhiễu "
         "đáng kể nhưng không làm đổi thứ hạng các phương án, và việc bỏ ví dụ Normal sai nhãn khỏi kho ví dụ không cải "
         "thiện kết quả có ý nghĩa thống kê (+0,011; p = 0,21).")
+    r.p("Một bộ phân loại hồi quy logistic có huấn luyện trên cùng 3.000 ví dụ ngang B ở hai tập và cao hơn B ở tập còn lại "
+        "(gộp 900 yêu cầu: 0,890 so với 0,861). Đề tài vì vậy không kết luận rằng LLM kèm ví dụ tốt hơn hướng có huấn luyện; "
+        "kết luận về cách chọn ví dụ chỉ áp dụng khi đã dùng LLM mà không huấn luyện.")
 
 
 def ROOT_DATASET_FIG(FIG):

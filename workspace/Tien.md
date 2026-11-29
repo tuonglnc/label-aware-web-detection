@@ -32,7 +32,7 @@
 | RQ | Mục trả lời | Bằng chứng chính |
 |---|---|---|
 | RQ1 | 4.3 | LCR 23–24%; Normal 45,5%, SQLi 39,4% |
-| RQ2 (C có hơn B, BAL không; chi phí) | 4.4, 4.9; mở rộng ở 4.5, 4.6, 4.7 | Test 1–300: B 0,881; BAL 0,865; C-kNN 0,862; C-LLM 0,861. FPR Normal: B 30%, BAL 28%, C-kNN 32%, C-LLM 32%. Gộp tập: C-kNN +0,002. C-LLM tốn 2 lượt gọi |
+| RQ2 (C có hơn B, BAL không; chi phí) | 4.4, 4.10; mở rộng ở 4.5, 4.6, 4.7 | Test 1–300: B 0,881; BAL 0,865; C-kNN 0,862; C-LLM 0,861. FPR Normal: B 30%, BAL 28%, C-kNN 32%, C-LLM 32%. Gộp tập: C-kNN +0,002. C-LLM tốn 2 lượt gọi |
 | RQ3 (prior đúng/sai, oracle) | 4.4, 4.7, 4.8 | C-kNN: prior đúng sửa 5/hỏng 2, prior sai sửa 2/hỏng 11. C-oracle 0,900 vẫn còn 26 câu cả hai cùng sai; nhãn nhiễu Normal |
 | Nền tảng so sánh (A0, A1 thấp hơn B) | 4.4 | A0 0,834; A1 0,797 |
 
@@ -179,7 +179,17 @@ Quan sát: Normal và OS Command Injection là hai lớp thấp nhất ở mọi
 - Nguồn: `reports/experiments/nhan_nhieu_lop_normal.md`.
 - Chỉnh sửa:
 
-## 4.9 Chi phí và sản phẩm
+## 4.9 So sánh với bộ phân loại có huấn luyện (mới, 25/11/2026)
+
+- Trả lời: mốc so sánh bổ sung ngoài ba RQ, để trả lời câu hỏi "sao không huấn luyện thẳng một bộ phân loại bằng 3.000 mẫu có nhãn". Không thay đổi kết luận về cách chọn ví dụ, nhưng chặn lời khẳng định "LLM tốt hơn hướng huấn luyện".
+- Kết quả: hồi quy logistic trên vector MiniLM, huấn luyện bằng pool 3.000, C = 100 chọn trên validation. Ngang B ở test 1–300 (0,883 so với 0,881) và test 301–600 (0,883 so với 0,869), cao hơn B ở test mới (0,904 so với 0,833; p = 0,003). Gộp 900 yêu cầu: 0,890 so với 0,861, +0,029 [+0,003; +0,053], p = 0,036. FPR Normal 28,0%, 24,0%, 14,0%.
+- Diễn giải: không kết luận LLM tốt hơn hướng huấn luyện. Khi bỏ Normal đáng ngờ, B cao hơn baseline ở hai trong ba tập; cách giải thích (nhãn nhiễu theo quy ước ổn định mà bộ phân loại học được) chưa kiểm chứng.
+- Giới hạn: một mô hình tuyến tính, C ở mép lưới, validation chỉ 200 yêu cầu, pool 3.000.
+- Hình/bảng: Bảng 4.13 (kết quả từng tập và gộp), Bảng 4.14 (bỏ Normal đáng ngờ).
+- Nguồn: `reports/experiments/cau_hinh_khoa_baseline_co_huan_luyen.md` (khóa, commit `1ef5eb9`), `reports/experiments/ket_qua_baseline_co_huan_luyen.md`, `src/artifacts/reports/supervised_baseline/supervised_baseline.json`.
+- Chỉnh sửa:
+
+## 4.10 Chi phí và sản phẩm
 
 - Trả lời: phần "chi phí thay đổi thế nào" của RQ2, và phương pháp có tái lập được không. Cần nêu rõ C-LLM tốn 2 lượt gọi/query (một lượt tạo prior, một lượt phân loại) trong khi B, C-kNN chỉ 1 lượt; kNN không gọi LLM (theo bảng 2.5.3). Token trung bình: A0 630; B 1.487; C-kNN 1.488; C-LLM 1.490 (nếu bảng chỉ tính lượt phân loại cuối thì ghi rõ phạm vi, như 2.5.3 yêu cầu).
 - Kết quả: chi phí thấp, có demo và quy trình tái lập.
@@ -187,14 +197,15 @@ Quan sát: Normal và OS Command Injection là hai lớp thấp nhất ở mọi
 - Nguồn: `src/artifacts/api_spend_ledger*.json`.
 - Chỉnh sửa:
 
-## 4.10 Tóm tắt chương
+## 4.11 Tóm tắt chương
 
-- Năm ý, mỗi ý gắn một RQ để Chương 5 trích lại:
+- Sáu ý, mỗi ý gắn một RQ để Chương 5 trích lại:
   1. (RQ1) Hiện tượng giống nhưng khác nhãn: ~24%.
   2. (RQ2) B hơn không ví dụ (A0), ví dụ cố định (A1) và BAL; xếp hạng lại bằng prior (C-kNN, C-LLM) không hơn B và không giảm FPR Normal; các phương pháp đã công bố cũng không vượt B.
   3. (RQ3) Prior sai làm C hỏng nhiều hơn sửa (kèm lưu ý về độ khó của query); C-oracle không phải cận trên và vẫn còn lỗi.
   4. (Độ tin cậy) LLM dao động ~0,01.
   5. (Hạn chế dữ liệu) Nhãn Normal có nhiễu.
+  6. (Mốc so sánh) Bộ phân loại hồi quy logistic có huấn luyện ngang hoặc nhỉnh hơn B; không khẳng định LLM tốt hơn hướng huấn luyện.
 - Cầu nối sang Chương 5: mỗi ý trên là một dẫn chứng cho mục "Trả lời ba câu hỏi nghiên cứu"; ý 4 và 5 là cơ sở cho mục "Hạn chế".
 - Chỉnh sửa:
 
@@ -212,7 +223,7 @@ Quan sát: Normal và OS Command Injection là hai lớp thấp nhất ở mọi
 - [x] Viết lại giọng văn Chương 4–5 theo báo cáo mẫu `Baocao.docx`; bỏ các ô "Nói ngắn gọn", "Điều rút ra" khỏi bản chính (bản có ô nằm ở `reports/final/TEMP/`).
 - [x] Báo cáo Word đã chỉnh theo mẫu chính thức của Khoa (`TemplateCacMonDuAnVaThucTap_KhoaCNTT.dotx`): tài liệu tham khảo kiểu APA xếp theo bảng chữ cái, trích dẫn "(Tác giả et al., năm)", Chương 5 chỉ có 5.1 Kết luận và 5.2 Hướng phát triển, chú thích dạng "Hình 2.1: ..." kèm dòng "(Nguồn: ...)" riêng (script `reports/word/template_fixes.py`).
 - [ ] Đối chiếu RQ ở Chương 1, 4 và 5: Chương 4–5 đã dùng đúng ba RQ ở mục 1.2.4 của `Katun.md`. Còn lại là đối chiếu lần cuối khi Chương 1–2 mới của Katun vào Word.
-- [ ] Rà thủ công 36 yêu cầu Normal đáng ngờ (Tiến): xem `reports/experiments/ra_soat/huong_dan_ra_soat_36.md`. Xong thì sửa câu "chưa được chuyên gia bảo mật xác nhận" ở mục 4.8 và 5.2.
+- [x] Rà thủ công 36 yêu cầu Normal đáng ngờ (Tiến và Katun, độc lập): cả hai xác nhận 32 yêu cầu có mã tấn công, không yêu cầu nào bình thường, 4 chưa chắc, đồng ý 35/36 (kappa 0,84). Đã cập nhật mục 4.8 và phần hạn chế Chương 5. Chi tiết: `reports/experiments/ra_soat/ket_qua_ra_soat_36.md`.
 - [ ] Chờ Katun xử lý các điểm bên dưới.
 
 ## Việc cần báo Katun (lệch giữa Chương 1–2 và Chương 4–5, cập nhật 22/11/2026)
