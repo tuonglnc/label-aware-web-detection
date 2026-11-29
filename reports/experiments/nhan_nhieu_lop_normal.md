@@ -26,7 +26,7 @@ python -m src.analysis.label_noise --output src/artifacts/reports/label_noise
 2. Request mang nhãn NORMAL khớp ít nhất một quy tắc được gọi là **"Normal đáng ngờ"**.
 3. Tính lại metrics của mọi run LLM đã có khi **bỏ** các Normal đáng ngờ khỏi tập đánh giá. Nhãn của các request còn lại giữ nguyên.
 
-**Kiểm tra tay:** cả 36 Normal đáng ngờ trong validation và test đã được đọc từng URI. Cả 36 đều chứa payload tấn công thật, không có trường hợp nào là request bình thường bị đánh dấu nhầm. Việc đọc do trợ lý AI thực hiện, chưa phải chuyên gia bảo mật xác nhận; danh sách để nhóm kiểm tra lại nằm trong `flagged_normal.jsonl`.
+**Kiểm tra tay:** cả 36 Normal đáng ngờ trong validation và test đã được đọc từng URI. Cả 36 đều chứa payload tấn công thật, không có trường hợp nào là request bình thường bị đánh dấu nhầm. Việc đọc do trợ lý AI thực hiện, chưa phải chuyên gia bảo mật xác nhận; danh sách để nhóm kiểm tra lại nằm trong `flagged_normal.jsonl`. **Cập nhật 29/11/2026:** hai thành viên nhóm đã rà lại độc lập: cùng xác nhận 32/36 yêu cầu có mã tấn công, không yêu cầu nào bình thường, 4 yêu cầu chưa chắc (đồng ý 35/36, kappa 0,84); xem `ra_soat/ket_qua_ra_soat_36.md`.
 
 **Hạn chế cần nói rõ:** quy tắc được viết sau khi đã xem các lỗi Normal của B trên test 1–300. Để giảm thiên lệch, quy tắc chỉ dựa vào nội dung request, và cho tỷ lệ tương tự trên pool và validation (mục 3), là những tập không dùng để viết quy tắc. Quy tắc cũng chỉ bắt được payload phổ biến, nên số nhãn sai thật có thể còn **cao hơn**.
 

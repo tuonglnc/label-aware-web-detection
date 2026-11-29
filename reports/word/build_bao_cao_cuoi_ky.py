@@ -20,11 +20,12 @@ from report_lib import Report, set_text
 
 ROOT = Path(__file__).resolve().parents[2]
 WORD = ROOT / "reports/word"
-BASE = WORD / "tpl" / "giua_ky_ban_sua.docx"
+# Bản nền: bản Word của Katun (Chương 1–3 mới, ngày 26/11/2026). Script giữ nguyên Chương 1–3 và dựng lại từ Chương 4.
+BASE = WORD / "tpl" / "ban_nen_katun.docx"
 # Bản báo cáo đúng format không có các ô "Nói ngắn gọn" / "Điều rút ra". Đặt KEEP_BOXES=1 để dựng
 # bản giữ các ô này, lưu ở reports/final/TEMP/ (chỉ để tham khảo, không nộp).
 KEEP_BOXES = os.environ.get("KEEP_BOXES") == "1"
-OUT = ROOT / "reports" / "final" / ("TEMP" if KEEP_BOXES else "") / "Bao_cao_cuoi_ky_LabelAware.docx"
+OUT = ROOT / "reports" / "final" / ("TEMP" if KEEP_BOXES else "") / "TruongDinhTu_52300264_52300266.docx"
 FIG = WORD / "figures"
 ART = ROOT / "src/artifacts"
 
@@ -132,54 +133,78 @@ for el in body:
         set_text(el, text_of(el).replace("ngày 20 tháng 10 năm 2026", "ngày 14 tháng 11 năm 2026"))
 
 TOM_TAT = [
-    "Mỗi ngày, máy chủ web nhận rất nhiều yêu cầu HTTP; một số trong đó chứa mã tấn công. Mô hình ngôn ngữ lớn (LLM) "
-    "có thể đọc một yêu cầu và cho biết nó bình thường hay thuộc loại tấn công nào, chỉ cần đưa cho nó vài ví dụ mẫu có "
-    "đáp án ngay trong câu lệnh (học trong ngữ cảnh, ICL), không cần huấn luyện lại. Câu hỏi của đề tài là: chọn ví dụ "
-    "mẫu như thế nào thì LLM phân loại đúng nhất, và việc ưu tiên ví dụ có nhãn trùng với một dự đoán sơ bộ có giúp ích không.",
-    "Trên bộ dữ liệu SR-BH 2020 (sáu lớp, 466.267 yêu cầu sau xử lý), nhóm so sánh có đối chứng 15 cách chọn ví dụ với "
-    "cùng một LLM (gpt-oss-20b, kiểm tra thêm gpt-oss-120b), trên bốn tập đánh giá độc lập. Cấu hình được khóa và lưu "
-    "trên GitHub trước mỗi lần chạy tập test. Kết quả: chọn bốn ví dụ giống yêu cầu nhất (B) tốt hơn hẳn không dùng ví dụ "
-    "và dùng ví dụ cố định (gộp 600 yêu cầu: hơn 0,058 và 0,052 Macro-F1, p < 0,001). Ưu tiên ví dụ theo nhãn dự đoán "
-    "(C) cho kết quả ngang B khi nhãn dự đoán lấy từ kNN hay LLM (gộp 900 yêu cầu), nhưng hơn B có ý nghĩa khi nhãn dự "
-    "đoán luôn đúng (+0,026, p = 0,004). Sáu cách chọn ví dụ đã công bố (MMR, CLL-RetICL, ENN, IDS, bỏ phiếu) không vượt "
-    "B sau hiệu chỉnh Holm.",
-    "Đóng góp của đề tài: (1) bằng chứng rằng ví dụ phải giống yêu cầu mới có ích, kèm số đo hiện tượng “giống nhưng khác "
-    "nhãn” (khoảng 24% yêu cầu); (2) chỉ ra nút thắt của cách chọn ví dụ theo nhãn là chất lượng nhãn dự đoán, bổ sung "
-    "bằng chứng cho tranh luận về vai trò của nhãn trong ICL; (3) một quy trình đánh giá tái lập được, có đo độ dao động "
-    "của chính LLM (khoảng 0,01 Macro-F1 giữa hai lần chạy cùng câu lệnh). Toàn bộ chi phí API khoảng 1,5–1,7 USD.",
+    "Đề tài nghiên cứu việc dùng mô hình ngôn ngữ lớn (LLM) để phân loại yêu cầu HTTP thành yêu cầu bình thường hoặc một "
+    "trong năm loại tấn công web, bằng học trong ngữ cảnh: đưa một số ví dụ có nhãn vào câu lệnh mà không huấn luyện lại "
+    "mô hình. Câu hỏi trọng tâm là nên chọn ví dụ như thế nào, và việc ưu tiên ví dụ cùng nhãn với một nhãn dự đoán sơ bộ "
+    "(label-aware reranking) có giúp LLM phân loại đúng hơn so với chỉ chọn theo độ tương đồng hay không.",
+    "Thực nghiệm dùng bộ dữ liệu SR-BH 2020 (sáu lớp, 466.267 yêu cầu sau xử lý) và mô hình gpt-oss-20b (kiểm tra thêm "
+    "gpt-oss-120b), so sánh có đối chứng 15 cách chọn ví dụ trên bốn tập đánh giá độc lập; cấu hình được khóa trên GitHub "
+    "trước mỗi lần chạy tập test. Chọn bốn ví dụ giống yêu cầu nhất (B) cho kết quả cao hơn rõ so với không dùng ví dụ và "
+    "dùng ví dụ cố định (gộp 600 yêu cầu: hơn 0,058 và 0,052 Macro-F1, p < 0,001). Xếp hạng lại theo nhãn dự đoán từ kNN "
+    "hoặc LLM chỉ ngang B (gộp 900 yêu cầu), nhưng cao hơn B có ý nghĩa khi nhãn dự đoán luôn đúng (+0,026, p = 0,004). "
+    "Sáu cách chọn ví dụ đã công bố không vượt B sau hiệu chỉnh Holm. Một bộ phân loại hồi quy logistic huấn luyện trên "
+    "cùng 3.000 ví dụ cho kết quả ngang B ở hai tập và cao hơn B ở tập còn lại (gộp 900 yêu cầu: 0,890 so với 0,861).",
+    "Đóng góp của đề tài gồm: số đo hiện tượng ví dụ giống nhất mang nhãn khác (khoảng 24% yêu cầu); bằng chứng rằng điểm "
+    "nghẽn của cách chọn ví dụ theo nhãn là độ chính xác của nhãn dự đoán; phát hiện nhiễu nhãn ở lớp Normal của SR-BH "
+    "2020; và một quy trình đánh giá có thể tái lập, có đo độ dao động của LLM (khoảng 0,01 Macro-F1). Đề tài không khẳng "
+    "định LLM kèm ví dụ tốt hơn bộ phân loại có huấn luyện. Toàn bộ chi phí API khoảng 1,5–1,7 USD.",
 ]
 ABSTRACT = [
-    "Web servers receive large volumes of HTTP requests, some of which carry attack payloads. A large language model (LLM) "
-    "can label a request as normal or as a specific attack type when a few labelled examples are placed in its prompt "
-    "(in-context learning), without any training. This project asks how those examples should be chosen, and whether "
-    "preferring examples whose label matches a preliminary prediction helps.",
-    "On the SR-BH 2020 dataset (six classes, 466,267 requests after preprocessing) we run a controlled comparison of 15 "
-    "selection strategies with the same LLM (gpt-oss-20b, checked with gpt-oss-120b) on four independent evaluation sets, "
-    "locking every configuration on GitHub before touching test data. Choosing the four most similar examples (B) clearly "
-    "beats zero-shot and fixed examples (pooled n = 600: +0.058 and +0.052 macro-F1, p < 0.001). Label-aware reranking "
-    "with a kNN or LLM prior is on par with B (pooled n = 900), yet with an always-correct prior it beats B significantly "
-    "(+0.026, p = 0.004). Six published selection methods (MMR, CLL-RetICL, ENN, IDS-style iteration, voting) do not beat "
-    "B after Holm correction.",
-    "Contributions: evidence that demonstrations must resemble the query, with a measured rate of similar-but-differently-"
-    "labelled neighbours (about 24%); evidence that the bottleneck of label-aware selection is prior quality; and a "
-    "reproducible evaluation protocol that also measures the LLM's own run-to-run variation (about 0.01 macro-F1). Total "
-    "API cost was about 1.5-1.7 USD.",
+    "This project studies the use of a large language model (LLM) to classify HTTP requests as normal or as one of five "
+    "web attack types through in-context learning, where labelled examples are placed in the prompt without retraining "
+    "the model. The central question is how the examples should be chosen, and whether preferring examples whose label "
+    "matches a preliminary prediction (label-aware reranking) helps compared with similarity-only selection.",
+    "Experiments use the SR-BH 2020 dataset (six classes, 466,267 requests after preprocessing) and gpt-oss-20b (checked "
+    "with gpt-oss-120b), comparing 15 selection strategies on four independent evaluation sets, with every configuration "
+    "locked on GitHub before touching test data. Choosing the four most similar examples (B) clearly beats zero-shot and "
+    "fixed examples (pooled n = 600: +0.058 and +0.052 macro-F1, p < 0.001). Reranking with a kNN or LLM prior is on par "
+    "with B (pooled n = 900), but with an always-correct prior it beats B significantly (+0.026, p = 0.004). Six published "
+    "selection methods do not beat B after Holm correction. A logistic-regression classifier trained on the same 3,000 "
+    "examples matches B on two test sets and exceeds it on the third (pooled n = 900: 0.890 vs 0.861).",
+    "Contributions: a measured rate of similar-but-differently-labelled neighbours (about 24%); evidence that the "
+    "bottleneck of label-aware selection is prior quality; the discovery of label noise in the Normal class of SR-BH "
+    "2020; and a reproducible evaluation protocol that also measures the LLM's run-to-run variation (about 0.01 "
+    "macro-F1). We do not claim that LLM prompting with examples outperforms a trained classifier. Total API cost was "
+    "about 1.5-1.7 USD.",
 ]
-for heading, paragraphs in (("TÓM TẮT", TOM_TAT), ("ABSTRACT", ABSTRACT)):
+
+
+def fill_summary(heading, paragraphs):
+    """Thay các đoạn ngay dưới tiêu đề (kể cả dòng "(…Cần viết lại…)") bằng các đoạn mới, kiểu chữ nội dung."""
+    body = rep.children()
     i = find(body, heading)
-    targets = [el for el in body[i + 1:i + 6] if el.tag == qn("w:p") and text_of(el).strip()][:3]
-    for el, text in zip(targets, paragraphs):
-        set_text(el, text)
+    old = []
+    for el in body[i + 1:i + 10]:
+        if el.tag != qn("w:p"):
+            break
+        text = text_of(el).strip()
+        if not text:
+            continue
+        if text.isupper() or text.startswith(("MỤC LỤC", "ABSTRACT")):
+            break
+        old.append(el)
+    move_new_after(rep, body[i], lambda: [rep.p(t) for t in paragraphs])
+    for el in old:
+        rep.body.remove(el)
+
+
+fill_summary("TÓM TẮT", TOM_TAT)
+fill_summary("ABSTRACT", ABSTRACT)
+body = rep.children()
+FULL_TEXT = "".join(text_of(el) for el in body)
 
 abbr = next(el for el in body if el.tag == qn("w:tbl") and "Application Programming Interface" in text_of(el))
-insert_row_after(abbr, "CI", ["ENN", "Edited Nearest Neighbor, lọc ví dụ sai nhãn"])
-insert_row_after(abbr, "LLM", ["MMR", "Maximal Marginal Relevance"])
+if "Edited Nearest Neighbor" not in text_of(abbr):
+    insert_row_after(abbr, "CI", ["ENN", "Edited Nearest Neighbor, lọc ví dụ sai nhãn"])
+if "Maximal Marginal Relevance" not in text_of(abbr):
+    insert_row_after(abbr, "LLM", ["MMR", "Maximal Marginal Relevance"])
 
 # ---------------------------------------------------------------------------
 # 2. Chương 3: thêm công trình liên quan, hàng trong bảng 3.1 và 3.2, mô tả C-gated
 # ---------------------------------------------------------------------------
 body = rep.children()
-i_xie = find(body, "Xie và cộng sự (2025) đề xuất DemoShapley")
+# Bản nền của Katun đã có các phần bổ sung Chương 3 dưới đây; chỉ chèn khi chưa có để không bị trùng.
+HAS_CH3_EXTRA = "Gần nhất với Pipeline C" in FULL_TEXT
 
 
 def related_extra():
@@ -198,21 +223,24 @@ def related_extra():
           "Vì vậy đề tài đo độ dao động này trực tiếp (mục 4.7) trước khi diễn giải các chênh lệch nhỏ.")
 
 
-move_new_after(rep, body[i_xie], related_extra)
+if not HAS_CH3_EXTRA:
+    move_new_after(rep, body[find(body, "Xie và cộng sự (2025) đề xuất DemoShapley")], related_extra)
 body = rep.children()
 t31 = next(el for el in body if el.tag == qn("w:tbl") and "DemoShapley" in text_of(el))
-add_row(t31, ["Ambiguity-aware ICL (Gao và cộng sự, 2023); MarginSel (Ambati và cộng sự, 2025)",
+if "MarginSel" not in text_of(t31):
+  add_row(t31, ["Ambiguity-aware ICL (Gao và cộng sự, 2023); MarginSel (Ambati và cộng sự, 2025)",
               "Dùng nhãn LLM dự đoán cho đầu vào để chọn ví dụ",
               "Gần nhất với C; đề tài kiểm chứng trong miền HTTP."])
-add_row(t31, ["Min và cộng sự (2022); Yoo và cộng sự (2022)", "Vai trò của nhãn trong ví dụ",
+  add_row(t31, ["Min và cộng sự (2022); Yoo và cộng sự (2022)", "Vai trò của nhãn trong ví dụ",
               "Bằng chứng trái chiều; đề tài bổ sung bằng chứng có kiểm định."])
-add_row(t31, ["Ouyang và cộng sự (2025); Atil và cộng sự (2024)", "LLM không tất định ở temperature 0",
+  add_row(t31, ["Ouyang và cộng sự (2025); Atil và cộng sự (2024)", "LLM không tất định ở temperature 0",
               "Cơ sở để đo độ dao động khi chạy lại."])
 
 t32 = next(el for el in body if el.tag == qn("w:tbl") and "C-oracle" in text_of(el) and "kNN (k = 5)" in text_of(el))
-insert_row_after(t32, "C-LLM", ["C-gated", "Như C-kNN nhưng chỉ xếp hạng lại khi ít nhất 70% phiếu kNN cùng một nhãn; "
+if "C-gated" not in text_of(t32):
+  insert_row_after(t32, "C-LLM", ["C-gated", "Như C-kNN nhưng chỉ xếp hạng lại khi ít nhất 70% phiếu kNN cùng một nhãn; "
                                 "ngược lại chọn như B.", "1"])
-i_oracle = find(body, "C-oracle dùng nhãn nguồn")
+HAS_GATED_TEXT = "Sau giữa kỳ, nhóm bổ sung" in FULL_TEXT
 
 
 def gated_text():
@@ -223,7 +251,8 @@ def gated_text():
           "Ngưỡng 0,7 được chọn trên validation và khóa trước khi chạy test.")
 
 
-move_new_after(rep, body[i_oracle], gated_text)
+if not HAS_GATED_TEXT:
+    move_new_after(rep, body[find(body, "C-oracle dùng nhãn nguồn")], gated_text)
 
 # ---------------------------------------------------------------------------
 # 3. Xóa Chương 4 cũ trở đi, viết lại Chương 4, 5 và tài liệu tham khảo

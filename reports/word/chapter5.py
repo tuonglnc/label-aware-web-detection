@@ -32,6 +32,10 @@ def write_chapter5(r):
         "C không phải công thức cộng điểm, mà là dự đoán sơ bộ của kNN chỉ đúng khoảng 75–81%. Lưu ý thêm: những yêu cầu mà "
         "dự đoán sơ bộ sai có thể vốn đã khó đoán, nên chưa thể khẳng định dự đoán sai là nguyên nhân gây ra lỗi (mục 4.4, "
         "4.7).")
+    r.p("Ngoài ba câu hỏi nghiên cứu, nhóm đo thêm một mốc so sánh: bộ phân loại hồi quy logistic huấn luyện bằng đúng 3.000 "
+        "ví dụ của pool, trên cùng embedding. Bộ phân loại này ngang B ở hai tập test và cao hơn B ở tập còn lại (gộp 900 yêu "
+        "cầu: 0,890 so với 0,861; p = 0,036). Vì vậy đề tài không kết luận rằng LLM kèm ví dụ tốt hơn hướng có huấn luyện; "
+        "các kết luận ở trên chỉ áp dụng cho trường hợp đã dùng LLM mà không huấn luyện (mục 4.9).")
 
     r.h3("Đóng góp của đề tài")
     r.p("Các ý tưởng nền gồm truy xuất ví dụ theo độ tương đồng, dùng nhãn dự đoán để chọn ví dụ và hiện tượng LLM không tất "
@@ -49,8 +53,8 @@ def write_chapter5(r):
         "theo nhóm để chống rò rỉ, khóa cấu hình và giả thuyết trước mỗi lần chạy tập test, dùng tập test độc lập, "
         "gộp nhiều tập, hiệu chỉnh khi so sánh nhiều phương án và đo độ dao động của chính LLM (khoảng 0,01 Macro-F1). Kèm "
         "theo là phát hiện nhãn nhiễu ở lớp Normal của SR-BH 2020, một lưu ý cho những người sử dụng lại bộ dữ liệu này.")
-    r.p("Đề tài không đề xuất một mô hình mới và không khẳng định phương pháp dựa trên nhãn cao hơn truy xuất theo độ tương "
-        "đồng. Các kết quả âm tính có kiểm định vẫn có giá trị vì chỉ ra những hướng chưa mang lại cải thiện đáng tin trong "
+    r.p("Đề tài không đề xuất một mô hình mới, không khẳng định phương pháp dựa trên nhãn cao hơn truy xuất theo độ tương "
+        "đồng, và không khẳng định LLM kèm ví dụ tốt hơn một bộ phân loại có huấn luyện đơn giản. Các kết quả âm tính có kiểm định vẫn có giá trị vì chỉ ra những hướng chưa mang lại cải thiện đáng tin trong "
         "phạm vi đã khảo sát.")
 
     r.h3("Hạn chế")
@@ -64,12 +68,17 @@ def write_chapter5(r):
         "năng khi triển khai.")
     r.p("Nhãn nguồn có nhiễu, nhất là ở lớp Normal (mục 4.8). Điểm số trong Chương 4 vì vậy đo mức khớp với nhãn của bộ dữ liệu "
         "hơn là khả năng phát hiện mọi mã tấn công. Bộ quy tắc dùng để đánh dấu Normal đáng ngờ được viết sau khi xem lỗi của "
-        "B và chưa được chuyên gia bảo mật xác nhận; thí nghiệm bỏ ví dụ Normal sai nhãn khỏi kho cũng chỉ bắt được các "
+        "B; hai thành viên nhóm đã rà thủ công 36 yêu cầu đáng ngờ trong các tập đánh giá (cùng xác nhận 32 yêu cầu có mã "
+        "tấn công, đồng ý 35/36) nhưng chưa có chuyên gia bảo mật xác nhận; thí nghiệm bỏ ví dụ Normal sai nhãn khỏi kho cũng chỉ bắt được các "
         "payload phổ biến.")
     r.p("Về mô hình và cách chạy, đề tài chỉ dùng một họ mô hình (gpt-oss-20b và gpt-oss-120b) và mỗi phương án chỉ chạy một "
         "lần; riêng B được chạy hai lần để đo độ dao động. Một số phương pháp đã công bố phải được điều chỉnh khác bài gốc để "
         "so sánh công bằng (giữ 4 ví dụ, dùng bỏ phiếu thay cho xác suất), nên kết luận về chúng chỉ áp dụng cho cách triển "
         "khai trong đề tài.")
+    r.p("Phép so sánh với hướng có huấn luyện còn hạn chế: chỉ một mô hình tuyến tính trên một loại đặc trưng, hệ số điều chuẩn "
+        "chọn trên tập validation nhỏ và nằm ở mép lưới, và chỉ 3.000 ví dụ huấn luyện. Kết quả vì vậy chưa đại diện cho các "
+        "bộ phân loại mạnh hơn (ví dụ mô hình tinh chỉnh từ BERT), và đề tài cũng chưa so với tường lửa ứng dụng web như "
+        "ModSecurity.")
     r.p("Cuối cùng, chưa có đánh giá trên lưu lượng thực với tỷ lệ tấn công thấp, nơi mức báo nhầm Normal khoảng 30% có thể tạo "
         "ra rất nhiều cảnh báo cần xử lý. Chi phí và độ trễ cũng mới được đo ở mức gọi API đơn lẻ.")
 
@@ -79,8 +88,12 @@ def write_chapter5(r):
         "trên tập lớn hơn (khoảng 1.000–2.000 yêu cầu) để kiểm định có đủ độ nhạy.")
     r.p("Thứ hai, cần mở rộng dữ liệu: dùng một bộ thứ hai (ví dụ CSIC 2010 với nhãn bán tự động có kiểm tra thủ công) và một "
         "bộ thử payload hiện đại, ghép từ lưu lượng hợp lệ thực với payload công khai theo từng loại.")
-    r.p("Thứ ba, cần làm sạch nhãn: rà soát thủ công các yêu cầu Normal đáng ngờ và đánh giá lại các phương án trên nhãn đã "
+    r.p("Thứ ba, cần làm sạch nhãn: rà soát thủ công cả 139 ví dụ Normal đáng ngờ trong pool (đề tài mới rà 36 yêu cầu ở các "
+        "tập đánh giá), nhờ chuyên gia bảo mật xác nhận, và đánh giá lại các phương án trên nhãn đã "
         "sửa, để tách khả năng phát hiện khỏi khả năng tái hiện nhãn của bộ dữ liệu.")
+    r.p("Thứ tư, cần so sánh với nhiều bộ phân loại có huấn luyện hơn (như mô hình tinh chỉnh từ BERT) trên tập đánh giá lớn "
+        "hơn, khóa trước, để xác định rõ khi nào hướng dùng LLM kèm ví dụ có lợi thế (không cần huấn luyện lại, thêm lớp tấn "
+        "công mới) và khi nào hướng có huấn luyện phù hợp hơn.")
     r.p("Cuối cùng, trước khi xem xét triển khai, cần phát triển ứng dụng minh họa thành dịch vụ phân loại yêu cầu theo thời "
         "gian thực, đo độ trễ và chi phí trên lưu lượng thực, đồng thời đánh giá ở các mức báo nhầm thấp hơn.")
 
@@ -89,6 +102,7 @@ REFERENCES = [
     "Ambati, R. B., Lester, J., Srivastava, S., & Chaturvedi, S. (2025). [i]MarginSel: Max-margin demonstration selection for LLMs[/i] [Preprint]. arXiv. https://arxiv.org/abs/2506.06699",
     "Atil, B., Aykent, S., Chittams, A., Fu, L., Passonneau, R. J., Radcliffe, E., Rajagopal, G. R., Sloan, A., Tudrej, T., Ture, F., Wu, Z., Xu, L., & Baldwin, B. (2024). [i]Non-determinism of “deterministic” LLM settings[/i] [Preprint]. arXiv. https://arxiv.org/abs/2408.04667",
     "Blefari, F., Cosentino, C., Pironti, F. A., Furfaro, A., & Marozzo, F. (2025). [i]CyberRAG: An agentic RAG cyber attack classification and reporting tool[/i] [Preprint]. arXiv. https://doi.org/10.48550/arXiv.2507.02424",
+    "Cohen, J. (1960). A coefficient of agreement for nominal scales. [i]Educational and Psychological Measurement, 20[/i](1), 37–46. https://doi.org/10.1177/001316446002000104",
     "Carbonell, J., & Goldstein, J. (1998). The use of MMR, diversity-based reranking for reordering documents and producing summaries. In [i]Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development in Information Retrieval[/i] (pp. 335–336). https://doi.org/10.1145/290941.291025",
     "Dietterich, T. G. (2000). Ensemble methods in machine learning. In [i]Multiple Classifier Systems[/i] (pp. 1–15). Springer. https://doi.org/10.1007/3-540-45014-9_1",
     "Efron, B., & Tibshirani, R. J. (1993). [i]An introduction to the bootstrap[/i]. Chapman & Hall/CRC. https://doi.org/10.1201/9780429246593",
@@ -108,6 +122,7 @@ REFERENCES = [
     "OWASP CRS Project. (n.d.). [i]False positives and tuning[/i]. CRS Documentation. https://coreruleset.org/docs/2-how-crs-works/2-3-false-positives-and-tuning/",
     "OWASP Foundation. (n.d.). [i]Code injection[/i]. OWASP Community. https://owasp.org/www-community/attacks/Code_Injection",
     "OWASP Foundation. (2025). [i]A05:2025 injection[/i]. OWASP Top 10:2025. https://top10.owasp.org/2025/A05_2025-Injection/",
+    "Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., & Duchesnay, É. (2011). Scikit-learn: Machine learning in Python. [i]Journal of Machine Learning Research, 12[/i], 2825–2830. https://jmlr.org/papers/v12/pedregosa11a.html",
     "Qin, C., Zhang, A., Chen, C., Dagar, A., & Ye, W. (2024). In-context learning with iterative demonstration selection. In [i]Findings of the Association for Computational Linguistics: EMNLP 2024[/i]. https://arxiv.org/abs/2310.09881",
     "Scarfone, K., & Mell, P. (2007). [i]Guide to intrusion detection and prevention systems (IDPS)[/i] (NIST Special Publication 800-94). National Institute of Standards and Technology. https://doi.org/10.6028/NIST.SP.800-94",
     "Sureda Riera, T., Bermejo Higuera, J.-R., Bermejo Higuera, J., Martínez Herraiz, J.-J., & Sicilia Montalvo, J.-A. (2022). A new multi-label dataset for Web attacks CAPEC classification using machine learning techniques. [i]Computers & Security, 120[/i], 102788. https://doi.org/10.1016/j.cose.2022.102788",
