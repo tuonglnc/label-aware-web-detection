@@ -109,6 +109,17 @@ class LLMClientTests(unittest.TestCase):
             self.assertEqual(caught.exception.attempts, count)
             self.assertEqual(opener.open.call_count, count)
 
+    def test_only_possibly_billed_attempts_are_counted(self):
+        for error, expected in ((TimeoutError(), 3), (urllib.error.URLError("dns"), 0)):
+            opener = Mock()
+            opener.open.side_effect = error
+            with patch.dict("os.environ", {"A0_API_KEY": "synthetic-key-not-real"}), \
+                    patch("urllib.request.build_opener", return_value=opener), patch("time.sleep"):
+                client = core.ChatClient(API_CONFIG)
+                with self.assertRaises(core.BackendError):
+                    client(PROMPT)
+            self.assertEqual(client.maybe_billed, expected)
+
     def test_malformed_provider_envelope_is_error_without_retry(self):
         opener = Mock()
         opener.open.return_value = response(b'{"choices":[]}')

@@ -251,6 +251,23 @@ class EndToEndTests(unittest.TestCase):
         again = SpendLedger(self.root / "ledger.json", 0.004, 1.0, 1.0)
         self.assertAlmostEqual(again.spent_usd, ledger.spent_usd)
 
+    def test_unsettled_attempts_are_charged_to_budget(self):
+        from src.common.budget import SpendLedger
+        from src.llm.client import BackendError
+
+        class TimedOut:
+            maybe_billed = 2
+
+            def __call__(self, messages):
+                raise BackendError("transport_error", 2)
+
+        real_llm = {"backend": "chat_completions", "model": "x", "max_tokens": 100, "max_request_chars": 32768}
+        ledger = SpendLedger(self.root / "ledger_timeout.json", 5, 1.0, 1.0)
+        result = run_experiment(self.experiment(pipeline="A0"), real_llm, "development", self.root / "timeout",
+                                client=TimedOut(), data_dir=self.data, budget=ledger)
+        self.assertEqual(ledger.state["estimated_calls"], 2 * result["processed_now"])
+        self.assertGreater(ledger.spent_usd, 0)
+
     def test_llm_config_model_wins_over_env(self):
         import os
         from unittest.mock import patch

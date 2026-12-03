@@ -107,7 +107,7 @@ mkdir src/data/raw -Force; curl.exe -fL https://dataverse.harvard.edu/api/access
 mkdir -p src/data/raw && curl -fL https://dataverse.harvard.edu/api/access/datafile/6319496 -o src/data/raw/data_capec_multilabel.csv
 ```
 
-Nếu mạng chậm, có thể dùng file `SR-BH 2020.zip` trong `D:\TDTU\DoAnCNTT\Source\Project-IDS-using-DeepLearning\datasets\`: giải nén ra `src/data/raw/`. Dù tải bằng cách nào, hãy kiểm tra MD5 phải là `173ec515308bdce5aec19cfd5b792596`.
+Nếu lệnh tải bị ngắt, có thể tải bằng trình duyệt từ [Harvard Dataverse](https://doi.org/10.7910/DVN/OGOIXX) rồi đặt file `data_capec_multilabel.csv` vào `src/data/raw/`. Dù tải bằng cách nào, hãy kiểm tra MD5 phải là `173ec515308bdce5aec19cfd5b792596`.
 
 **PowerShell:**
 

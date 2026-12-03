@@ -133,8 +133,8 @@ def load_llm(path):
 def load_env_file(path):
     """Nạp KEY=VALUE từ file .env vào biến môi trường (không in giá trị ra màn hình).
 
-    Giá trị trong file GHI ĐÈ biến môi trường sẵn có, để khi đổi sang file key của
-    thành viên khác (.env.tv2) thì key mới thật sự được dùng.
+    Giá trị trong file GHI ĐÈ biến môi trường sẵn có, để key cũ còn sót trong terminal
+    không bị dùng nhầm. Cả dự án chỉ dùng MỘT key của một tài khoản Groq.
     """
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         line = line.strip()
@@ -352,7 +352,13 @@ def run_experiment(experiment, llm, split, output_dir, limit=None, allow_test=Fa
                             stopped = "budget_exhausted"
                             break
                     try:
-                        record.update(client(prompt))
+                        try:
+                            output = client(prompt)
+                        finally:
+                            if budget is not None and llm["backend"] != "mock_demo_majority":
+                                budget.record_unsettled(getattr(client, "maybe_billed", 0), prompt_chars,
+                                                        llm.get("max_tokens", 1024))
+                        record.update(output)
                         if budget is not None and llm["backend"] != "mock_demo_majority":
                             budget.record(record.get("usage"), prompt_chars, llm.get("max_tokens", 1024))
                         try:

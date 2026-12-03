@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-LABELS = tuple(json.loads((ROOT / "src/configs/data.json").read_text())["labels"].values())
+LABELS = tuple(json.loads((ROOT / "src/configs/data.json").read_text(encoding="utf-8"))["labels"].values())
 DEFINITIONS = {
     "NORMAL": "Benign HTTP request without an attack in the target taxonomy.",
     "SQL_INJECTION": "SQL syntax or expressions injected into application inputs.",
@@ -59,7 +59,7 @@ class BackendError(Exception):
 
 
 def load_config(path):
-    config = json.loads(Path(path).read_text())
+    config = json.loads(Path(path).read_text(encoding="utf-8"))
     if config["backend"] not in ("mock", "chat_completions"):
         raise ValueError("unsupported backend")
     if config["backend"] == "chat_completions":
@@ -117,8 +117,12 @@ class ChatClient:
         self.key = os.environ.get("A0_API_KEY")
         if not self.key:
             raise ValueError("missing A0_API_KEY (never put its value in config)")
+        # Số lượt trong lần gọi gần nhất không có usage nhưng provider có thể đã tính tiền
+        # (runner và demo đọc để ghi vào sổ chi phí).
+        self.maybe_billed = 0
 
     def __call__(self, prompt):
+        self.maybe_billed = 0
         cfg = self.config
         body = {"model": cfg["model"], "messages": prompt,
                 "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"]}
@@ -164,10 +168,13 @@ class ChatClient:
                     rate_waits += 1
                     time.sleep(wait)
                     continue
-            except (urllib.error.URLError, TimeoutError, OSError):
+            except (urllib.error.URLError, TimeoutError, OSError) as exc:
                 retry, code = True, "transport_error"
+                # urllib bọc lỗi kết nối/gửi trong URLError; TimeoutError trần nghĩa là request đã gửi xong.
+                self.maybe_billed += isinstance(exc, TimeoutError)
             except (ValueError, KeyError, IndexError, TypeError):
                 retry, code = False, "malformed_backend_response"
+                self.maybe_billed += 1
             failures += 1
             if not retry or failures > cfg["max_retries"]:
                 raise BackendError(code, attempt)

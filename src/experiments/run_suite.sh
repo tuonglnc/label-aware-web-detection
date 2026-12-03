@@ -68,6 +68,7 @@ for c in $CONFIGS; do
   out=$("$PY" -m src.experiments.run_llm --config "$CONFIG_DIR/$c.json" \
       --llm "$LLM_CONFIG" --env-file "$ENV_FILE" --split "$SPLIT" \
       --output "$RUNS_ROOT/$SPLIT/$c" $EXTRA_ARGS 2>&1)
+  status=$?
   echo "$out"
   if echo "$out" | grep -q "budget_exhausted"; then
     echo "=== ĐÃ CHẠM NGÂN SÁCH (xem $BUDGET và sổ chi phí ghi trong đó): dừng, không gọi API nữa. ==="
@@ -78,13 +79,14 @@ for c in $CONFIGS; do
     echo "=== Hết quota/giới hạn: dừng. Chạy lại đúng lệnh này sau để tiếp tục. ==="
     exit 0
   fi
-  if echo "$out" | grep -q "run_llm stopped"; then
-    # Lỗi không phải do quota (ví dụ cấu hình/code đã đổi): ghi lại, chạy tiếp các run khác.
+  if [ "$status" -ne 0 ]; then
+    # Lỗi không phải do quota (cấu hình/code đã đổi, hoặc Python lỗi ngoài dự kiến): ghi lại, chạy tiếp các run khác.
     echo "!!! $c BỊ CHẶN, cần xử lý trước lần chạy sau (xem thông báo ở trên) !!!"
     FAILED="$FAILED $c"
   fi
 done
 if [ -n "$FAILED" ]; then
   echo "=== CÁC RUN BỊ CHẶN:$FAILED. Gửi thông báo lỗi ở trên cho người phụ trách code. ==="
+  exit 1
 fi
 echo "=== Xong bộ thí nghiệm trên $SPLIT, model $MODEL ($(date +%H:%M:%S)) ==="
