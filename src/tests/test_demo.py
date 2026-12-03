@@ -7,7 +7,7 @@ import unittest
 
 from src.common.budget import SpendLedger
 from src.demo.core import (DemoEngine, HEADER_NAMES, build_request_text, load_examples, load_retrieval,
-                           parse_raw_http, request_fields)
+                           load_recorded, parse_raw_http, request_fields)
 from src.experiments.build_retrieval import build
 from src.experiments.run_llm import load_experiment
 from src.llm.client import BackendError
@@ -150,6 +150,34 @@ class EngineTests(unittest.TestCase):
         self.assertTrue(vectors.exists())
         self.assertEqual(rebuilt.ids, index.ids)
         self.assertTrue((abs(rebuilt.vectors - index.vectors) < 1e-6).all())
+
+    def test_gated_follows_prior_confidence(self):
+        engine = self.engine()
+        result = engine.analyze(self.query, with_gated=True)
+        gated_in = result["prior_share"] >= engine.gated["prior_min_share"]
+        self.assertEqual(result["gated_in"], gated_in)
+        expected = result["C"] if gated_in else result["B"]
+        self.assertEqual([d["request_id"] for d in result["C_gated"]["demos"]],
+                         [d["request_id"] for d in expected["demos"]])
+
+    def test_replay_uses_recorded_answer_only_when_demos_match(self):
+        chosen = [d["request_id"] for d in self.engine().analyze(self.query)["B"]["demos"]]
+        record = {"demo_ids": chosen, "predicted_label": "SQL_INJECTION", "status": "ok"}
+        recorded = {"A0": {}, "B": {"q": record}, "C": {"q": dict(record, demo_ids=["other"])}, "C_gated": {}}
+        engine = self.engine(REAL, recorded=recorded)  # không cần budget vì không gọi API
+        self.assertIsNone(engine.client)
+        result = engine.analyze(self.query, with_a0=True, request_id="q")
+        self.assertEqual((result["B"]["status"], result["B"]["label"]), ("ok", "SQL_INJECTION"))
+        self.assertEqual((result["C"]["status"], result["C"]["label"]), ("recorded_mismatch", None))
+        self.assertEqual(result["A0"]["status"], "not_recorded")
+        self.assertEqual(engine.analyze(self.query)["B"]["status"], "not_recorded")
+
+    def test_recorded_runs_cover_every_bundled_example(self):
+        recorded = load_recorded()
+        for example in load_examples():
+            for name, records in recorded.items():
+                self.assertEqual(records[example["request_id"]]["status"], "ok", (name, example["title"]))
+            self.assertTrue(example["hint"])
 
     def test_real_mode_requires_budget(self):
         with self.assertRaises(ValueError):

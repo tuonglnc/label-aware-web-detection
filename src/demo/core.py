@@ -1,13 +1,18 @@
 """Phần lõi của demo, KHÔNG phụ thuộc Streamlit để kiểm thử được bằng unittest.
 
 Demo dùng lại đúng code của thực nghiệm, không viết lại:
-- `src.retrieval`: embedding, VectorIndex, kNN vote, `semantic_top_k` (B) và `label_aware_rerank` (C);
+- `src.retrieval`: embedding, VectorIndex, kNN vote, `semantic_top_k` (B), `label_aware_rerank` (C)
+  và `gated_label_aware_rerank` (C-gated);
 - `src.experiments.prompting`: `build_messages`, `parse_label` (cùng khung prompt với run_llm);
 - `src.llm.client.ChatClient` để gọi Groq, `DemoMajorityMock` cho chế độ mock;
 - `src.common.budget.SpendLedger`: mọi lần gọi API thật đều qua chốt ngân sách.
 
-Cấu hình B và C đọc từ file đã khóa (`B_k4.json`, `C_knn_k4.json`): k = 4, top-30 ứng viên,
-λ = 0,1, prior = kNN vote của 5 láng giềng, ví dụ cắt ở 500 ký tự.
+Cấu hình B, C và C-gated đọc từ file đã khóa (`B_k4.json`, `C_knn_k4.json`, `C_gated_k4.json`):
+k = 4, top-30 ứng viên, λ = 0,1, prior = kNN vote của 5 láng giềng, ví dụ cắt ở 500 ký tự;
+C-gated chỉ cộng điểm khi nhãn prior chiếm từ 70% phiếu.
+
+Chế độ phát lại (`recorded`): không gọi LLM, lấy câu trả lời LLM đã ghi trong run validation, và chỉ
+dùng khi 4 ví dụ chọn lúc demo trùng đúng 4 ví dụ của run đó.
 
 Luồng xử lý cho một request:
 
@@ -22,19 +27,23 @@ from pathlib import Path
 import threading
 
 from src.common.budget import BudgetExceeded
-from src.experiments.data_io import ROOT, file_sha256, load_split, sha256_of, split_path
+from src.experiments.data_io import ROOT, file_sha256, load_jsonl, load_split, sha256_of, split_path
 from src.experiments.prompting import DemoMajorityMock, build_messages, parse_label
 from src.experiments.run_llm import load_experiment
 from src.llm import client as core
 from src.retrieval.embedding import encode_requests
 from src.retrieval.index import VectorIndex
-from src.retrieval.knn import knn_vote
-from src.retrieval.selectors import label_aware_rerank, semantic_top_k
+from src.retrieval.knn import knn_vote, vote_share
+from src.retrieval.selectors import gated_label_aware_rerank, label_aware_rerank, semantic_top_k
 
 EXAMPLES_PATH = Path(__file__).resolve().parent / "examples.json"
 B_CONFIG = ROOT / "src/configs/experiments/B_k4.json"
 C_CONFIG = ROOT / "src/configs/experiments/C_knn_k4.json"
+GATED_CONFIG = ROOT / "src/configs/experiments/C_gated_k4.json"
 BUDGET_CONFIG = ROOT / "src/configs/llm/budget.json"
+RECORDED_DIR = ROOT / "src/artifacts/runs/validation"
+# Tên hệ thống trong demo → thư mục run validation đã ghi.
+RECORDED_RUNS = {"A0": "A0", "B": "B_k4", "C": "C_knn_k4", "C_gated": "C_gated_k4"}
 # 11 header mà bước tiền xử lý giữ lại; request tự nhập được đưa về cùng dạng này.
 HEADER_NAMES = tuple(json.loads((ROOT / "src/configs/data.json").read_text(encoding="utf-8"))["headers"].values())
 
@@ -95,6 +104,12 @@ def load_examples(path=EXAMPLES_PATH):
     return json.loads(Path(path).read_text(encoding="utf-8"))["examples"]
 
 
+def load_recorded(run_dir=RECORDED_DIR):
+    """Câu trả lời LLM đã ghi: {hệ thống: {request_id: bản ghi của run_llm}}."""
+    return {name: {r["request_id"]: r for r in load_jsonl(Path(run_dir) / run / "predictions.jsonl")}
+            for name, run in RECORDED_RUNS.items()}
+
+
 # ----------------------------------------------------------------------------
 # Kho vector của pool
 # ----------------------------------------------------------------------------
@@ -124,51 +139,85 @@ def load_retrieval(encoder, retrieval_dir, data_dir=None):
 
 
 # ----------------------------------------------------------------------------
-# Engine: chọn ví dụ cho B và C, gọi LLM (có cache và chốt ngân sách)
+# Engine: chọn ví dụ cho B, C, C-gated; gọi LLM (có cache và chốt ngân sách) hoặc phát lại
 # ----------------------------------------------------------------------------
 
 class DemoEngine:
     """`llm`: cấu hình từ `run_llm.load_llm`. `budget`: hàm không tham số trả về một SpendLedger
     (đọc lại sổ mỗi lần gọi, để không ghi đè số liệu của run_llm chạy song song); BẮT BUỘC khi
-    gọi API thật. `client` để trống thì tự tạo (mock hoặc ChatClient đọc A0_API_KEY)."""
+    gọi API thật. `client` để trống thì tự tạo (mock hoặc ChatClient đọc A0_API_KEY).
+    `recorded` (từ `load_recorded`): chế độ phát lại, không tạo client và không gọi gì."""
 
-    def __init__(self, encoder, pool, index, llm, client=None, budget=None, b_config=B_CONFIG, c_config=C_CONFIG):
+    def __init__(self, encoder, pool, index, llm, client=None, budget=None, b_config=B_CONFIG, c_config=C_CONFIG,
+                 gated_config=GATED_CONFIG, recorded=None):
         self.b = load_experiment(b_config)
         self.c = load_experiment(c_config)
+        self.gated = load_experiment(gated_config)
         if self.b["pipeline"] != "B" or self.c["pipeline"] != "C" or self.c["prior_source"] != "knn":
             raise ValueError("demo expects a B config and a C config with prior_source = knn")
+        if self.gated["pipeline"] != "C" or self.gated["prior_source"] != "knn" or "prior_min_share" not in self.gated:
+            raise ValueError("demo expects a C-gated config with a kNN prior and prior_min_share")
         self.encoder, self.pool, self.index, self.llm = encoder, pool, index, llm
+        self.recorded = recorded
         self.is_mock = llm["backend"] == "mock_demo_majority"
-        if not self.is_mock and budget is None:
+        if recorded is None and not self.is_mock and budget is None:
             raise ValueError("real LLM calls require a budget ledger")
-        self.client = client or (DemoMajorityMock() if self.is_mock else core.ChatClient(llm))
+        if recorded is None:
+            client = client or (DemoMajorityMock() if self.is_mock else core.ChatClient(llm))
+        self.client = client
         self.budget = budget
         self.cache = {}
         self.lock = threading.Lock()
 
-    def analyze(self, request_text, with_a0=False):
-        """Toàn bộ kết quả cho một request: ứng viên, prior kNN, B, C (và A0 nếu bật)."""
+    def analyze(self, request_text, with_a0=False, with_gated=False, request_id=None):
+        """Toàn bộ kết quả cho một request: ứng viên, prior kNN, B, C (và A0, C-gated nếu bật).
+
+        `request_id` chỉ cần ở chế độ phát lại, để tìm câu trả lời đã ghi.
+        """
         if len(request_text) > self.llm.get("max_request_chars", 32768):
             raise ValueError("request too long; the pipelines never truncate the query")
-        n = max(self.b["n_candidates"], self.c["n_candidates"])
+        n = max(self.b["n_candidates"], self.c["n_candidates"], self.gated["n_candidates"])
         candidates = self.index.search(encode_requests(self.encoder, [{"request_text": request_text}]), n)[0]
         prior, votes = knn_vote(candidates[:self.c["n_candidates"]], self.c["prior_knn_k"])
+        share = vote_share(votes, prior)
+        run = lambda name, demos, max_chars: self._pipeline(name, request_text, demos, max_chars, request_id)
         result = {
             "neighbors": candidates[:self.c["prior_knn_k"]], "prior": prior, "prior_votes": votes,
-            "B": self._pipeline(request_text, semantic_top_k(candidates[:self.b["n_candidates"]], self.b["k"]),
-                                self.b["max_demo_chars"]),
-            "C": self._pipeline(request_text, label_aware_rerank(candidates[:self.c["n_candidates"]], self.c["k"],
-                                                                 prior, self.c["lambda"]),
-                                self.c["max_demo_chars"]),
+            "prior_share": share,
+            "B": run("B", semantic_top_k(candidates[:self.b["n_candidates"]], self.b["k"]), self.b["max_demo_chars"]),
+            "C": run("C", label_aware_rerank(candidates[:self.c["n_candidates"]], self.c["k"], prior,
+                                             self.c["lambda"]), self.c["max_demo_chars"]),
         }
+        if with_gated:
+            gated = self.gated
+            gated_prior, gated_votes = knn_vote(candidates[:gated["n_candidates"]], gated["prior_knn_k"])
+            confidence = vote_share(gated_votes, gated_prior)
+            demos = gated_label_aware_rerank(candidates[:gated["n_candidates"]], gated["k"], gated_prior,
+                                             gated["lambda"], confidence, gated["prior_min_share"])
+            result["C_gated"] = run("C_gated", demos, gated["max_demo_chars"])
+            result["gated_in"] = confidence is not None and confidence >= gated["prior_min_share"]
+            result["gated_min_share"] = gated["prior_min_share"]
         if with_a0:
-            result["A0"] = self._pipeline(request_text, [], None)
+            result["A0"] = run("A0", [], None)
         return result
 
-    def _pipeline(self, request_text, demos, max_demo_chars):
+    def _pipeline(self, name, request_text, demos, max_demo_chars, request_id):
         demos = [dict(d, request_text=self.pool[d["request_id"]]["request_text"]) for d in demos]
         messages = build_messages(request_text, demos, max_demo_chars)
-        return dict(self.classify(messages), demos=demos, messages=messages)
+        answer = self.classify(messages) if self.recorded is None else self._replay(name, request_id, demos)
+        return dict(answer, demos=demos, messages=messages)
+
+    def _replay(self, name, request_id, demos):
+        """Câu trả lời đã ghi; không trả nhãn nếu không có bản ghi hoặc 4 ví dụ khác với lúc ghi."""
+        answer = {"label": None, "status": "not_recorded", "error": None, "raw_output": None, "usage": None,
+                  "cached": False}
+        record = self.recorded[name].get(request_id)
+        if record is None:
+            return answer
+        if record["demo_ids"] != [d["request_id"] for d in demos]:
+            return dict(answer, status="recorded_mismatch")
+        return dict(answer, label=record["predicted_label"], status=record["status"], error=record.get("error"),
+                    raw_output=record.get("raw_output"), usage=record.get("usage"))
 
     def classify(self, messages):
         """Gọi LLM một lần cho một prompt; prompt đã hỏi rồi thì trả lại kết quả cũ (không tốn thêm).
