@@ -19,7 +19,7 @@ src/
 ├── llm/             client gọi API + parser
 ├── common/          khóa thư mục chạy được trên Windows
 ├── configs/         cấu hình JSON: dữ liệu, LLM, từng thí nghiệm
-├── tests/           56 bài kiểm thử tự động
+├── tests/           97 bài kiểm thử tự động
 ├── data/            dữ liệu (không có trên Git, phải tự tạo)
 └── artifacts/       kết quả: retrieval/, runs/, reports/
 ```
@@ -81,7 +81,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 source .venv/Scripts/activate
 ```
 
-Kích hoạt thành công thì đầu dòng nhắc có chữ `(.venv)`. Sau đó cài thư viện và chạy bộ test, cả hai lệnh giống nhau ở hai terminal. Kết quả test phải là `Ran 56 tests ... OK`.
+Kích hoạt thành công thì đầu dòng nhắc có chữ `(.venv)`. Sau đó cài thư viện và chạy bộ test, cả hai lệnh giống nhau ở hai terminal. Kết quả test phải là `Ran 97 tests ... OK`.
 
 ```bash
 pip install -r requirements.txt
