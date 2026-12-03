@@ -122,7 +122,7 @@ Muốn thử luồng mà không tốn API, dùng LLM giả: `--llm src/configs/l
 
 ## Demo
 
-App nhỏ chạy trên máy (Streamlit, [`src/demo/app.py`](src/demo/app.py)): dán một HTTP request hoặc chọn 1 trong 8 ví dụ lấy từ tập validation, app hiện song song B và C (prior kNN, λ = 0,1): prior kNN và phiếu của 5 láng giềng, 4 ví dụ được chọn (nhãn, similarity, điểm) và nhãn LLM trả về. Có nút bật thêm A0 (zero-shot). App dùng lại đúng code và cấu hình đã khóa của thực nghiệm.
+App nhỏ chạy trên máy (Streamlit, [`src/demo/app.py`](src/demo/app.py)): dán một HTTP request hoặc chọn 1 trong 8 ví dụ lấy từ tập validation, app hiện song song B và C (prior kNN, λ = 0,1): hàng kết quả so với nhãn của dataset, URI đã giải mã, prior kNN và phiếu của 5 láng giềng, 4 ví dụ được chọn (nhãn, similarity, điểm). Có công tắc bật thêm A0 (zero-shot) và C-gated. App dùng lại đúng code và cấu hình đã khóa của thực nghiệm.
 
 ```bash
 pip install -r requirements-demo.txt
@@ -130,8 +130,9 @@ streamlit run src/demo/app.py
 ```
 
 Mở trình duyệt ở `http://localhost:8501`. Lần đầu mất khoảng 1 phút để nạp model embedding.
-- Mặc định là **Mock**: không gọi API, không cần key. Nhãn "LLM" khi đó chỉ là nhãn đa số của 4 ví dụ, không phải kết quả của LLM.
-- Chọn **Groq thật** ở thanh bên: key đọc từ `.env` (giống `--env-file`), mỗi lần gọi đều qua chốt ngân sách `budget.json` và ghi vào cùng sổ chi phí. Câu trả lời được nhớ lại, nên bấm lại cùng request không tốn thêm. Mỗi request tốn khoảng 2–3 lần gọi (B, C, A0), dưới 0,001 USD.
+- Mặc định là **Phát lại**: không gọi API, không cần key; hiện câu trả lời LLM đã ghi trong run validation cho 8 ví dụ có sẵn (chỉ khi 4 ví dụ chọn lúc demo trùng lúc ghi). Request tự nhập không có câu trả lời.
+- **Mock**: không gọi API; nhãn "LLM" chỉ là nhãn đa số của 4 ví dụ, không phải kết quả của LLM.
+- Chọn **Groq thật** ở thanh bên: key đọc từ `.env` (giống `--env-file`), mỗi lần gọi đều qua chốt ngân sách `budget.json` và ghi vào cùng sổ chi phí. Câu trả lời được nhớ lại, nên bấm lại cùng request không tốn thêm. Mỗi request tốn khoảng 2–4 lần gọi (B, C, A0, C-gated; prompt trùng nhau chỉ gọi một lần), dưới 0,001 USD.
 - Nếu thiếu `src/artifacts/retrieval/minilm/pool_vectors.npy` (không có trên Git), app tự mã hóa lại pool lần đầu (vài phút) mà không đụng đến file neighbors. App cần dữ liệu đã xử lý trong `src/data/processed/sr_bh_v1/` (bước 1 ở trên).
 - `.streamlit/config.toml` chỉ mở app trên `localhost`, để người khác trong cùng mạng không dùng được key.
 
