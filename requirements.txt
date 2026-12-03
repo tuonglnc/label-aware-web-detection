@@ -4,3 +4,4 @@
 numpy>=1.26
 sentence-transformers==5.1.0
 matplotlib>=3.6
+scikit-learn>=1.5  # baseline có huấn luyện (src/analysis/supervised_baseline.py); đã kiểm chứng với 1.8.0

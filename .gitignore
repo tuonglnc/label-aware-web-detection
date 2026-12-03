@@ -20,6 +20,7 @@ src/artifacts/data/*/group_review.jsonl
 src/artifacts/data/*/quarantine.jsonl
 src/artifacts/data/reproduce/
 src/artifacts/retrieval/*/pool_vectors.npy
+src/artifacts/reports/supervised_baseline/vectors/
 
 # Kết quả thử nghiệm với mock và log chạy tạm
 src/artifacts/runs_mock/

@@ -14,7 +14,8 @@ from pathlib import Path
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
-from src.experiments.data_io import LABELS, ROOT, load_jsonl, load_split, write_json, write_jsonl
+from src.experiments.data_io import (LABELS, ROOT, file_sha256, load_jsonl, load_split, sha256_of, split_path,
+                                     write_json, write_jsonl)
 from src.retrieval.embedding import DEFAULT_MODEL, SentenceTransformerEncoder, encode_requests
 from src.retrieval.knn import knn_vote
 
@@ -38,12 +39,12 @@ def _predictions(root, name):
 
 def _vectors(encoder, split, cache_dir):
     """Vector embedding của một split (lưu cache để không mã hóa lại)."""
-    cache = cache_dir / f"vectors_{split}.npy"
+    # Tên cache chứa mã băm của file dữ liệu và của cấu hình encoder, nên dữ liệu hay encoder đổi là mã hóa lại.
+    key = sha256_of([file_sha256(split_path(split)), encoder.describe()])[:12]
+    cache = cache_dir / f"vectors_{split}_{key}.npy"
     rows = load_split(split)
     if cache.exists():
-        vectors = np.load(cache)
-        if len(vectors) == len(rows):
-            return rows, vectors
+        return rows, np.load(cache)
     vectors = encode_requests(encoder, rows)
     cache_dir.mkdir(parents=True, exist_ok=True)
     np.save(cache, vectors)

@@ -24,6 +24,7 @@ Luồng xử lý cho một request:
 
 import json
 from pathlib import Path
+import re
 import threading
 
 from src.common.budget import BudgetExceeded
@@ -81,14 +82,19 @@ def build_request_text(method, uri, headers=None, body="", protocol="HTTP/1.1"):
     return json.dumps(request, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+# URI trong payload có thể chứa dấu cách chưa mã hóa (' OR 1=1 --), nên chỉ tách từ đầu (method)
+# và từ cuối nếu đó đúng là phiên bản HTTP; mọi thứ ở giữa là URI.
+REQUEST_LINE = re.compile(r"(\S+)\s+(.+?)(?:\s+(HTTP/\d(?:\.\d)?))?\s*")
+
+
 def parse_raw_http(raw):
     """Đọc request HTTP thô (dòng đầu, các header, dòng trống, body) thành các trường."""
     head, _, body = (raw or "").replace("\r\n", "\n").partition("\n\n")
     lines = head.strip("\n").split("\n")
-    first = lines[0].split() if lines and lines[0].strip() else []
-    if len(first) < 2:
+    first = REQUEST_LINE.fullmatch(lines[0].strip())
+    if first is None:
         raise ValueError("dòng đầu phải có dạng: METHOD URI [HTTP/1.1]")
-    return {"method": first[0], "uri": first[1], "protocol": first[2] if len(first) > 2 else "HTTP/1.1",
+    return {"method": first[1], "uri": first[2], "protocol": first[3] or "HTTP/1.1",
             "headers": parse_header_lines("\n".join(lines[1:])), "body": body.rstrip("\n")}
 
 
@@ -249,6 +255,9 @@ class DemoEngine:
         except core.BackendError as exc:
             # Chỉ giữ mã lỗi ngắn (http_429, transport_error, …), không giữ nội dung trả về của provider.
             return dict(answer, status="backend_error", error=str(exc))
+        finally:
+            if ledger is not None:
+                ledger.record_unsettled(getattr(self.client, "maybe_billed", 0), prompt_chars, max_tokens)
         if ledger is not None:
             ledger.record(output.get("usage"), prompt_chars, max_tokens)
         answer.update(raw_output=output.get("raw_output"), usage=output.get("usage"))

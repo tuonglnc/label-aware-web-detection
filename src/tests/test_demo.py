@@ -53,6 +53,18 @@ class RequestTextTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             parse_raw_http("garbage")
 
+    def test_raw_http_keeps_unencoded_spaces_in_uri(self):
+        for line, uri, protocol in (("GET /blog/?id=1' OR 1=1 -- HTTP/1.1", "/blog/?id=1' OR 1=1 --", "HTTP/1.1"),
+                                    ("GET /a;cat /etc/passwd HTTP/1.0", "/a;cat /etc/passwd", "HTTP/1.0"),
+                                    ("GET /a?x=1 OR 1=1", "/a?x=1 OR 1=1", "HTTP/1.1"),
+                                    ("GET / HTTP/2", "/", "HTTP/2")):
+            with self.subTest(line=line):
+                fields = parse_raw_http(line + "\nHost: a.test\n\n")
+                self.assertEqual((fields["method"], fields["uri"], fields["protocol"]), ("GET", uri, protocol))
+                self.assertEqual(fields["headers"], {"Host": "a.test"})
+        with self.assertRaises(ValueError):
+            parse_raw_http("")
+
     def test_bundled_examples_are_validation_requests(self):
         examples = load_examples()
         self.assertGreaterEqual(len(examples), 6)
@@ -141,6 +153,12 @@ class EngineTests(unittest.TestCase):
             self.assertEqual(engine.analyze(self.query)["B"]["status"], "backend_error")
             engine.analyze(self.query)
             self.assertGreaterEqual(failing.calls, 2)
+            self.assertFalse((Path(tmp) / "l.json").exists())  # lỗi 503: không tính tiền
+            failing.maybe_billed = 1  # quá hạn sau khi đã gửi: ghi ước tính xấu nhất
+            calls = failing.calls
+            engine.analyze(self.query)
+            state = json.loads((Path(tmp) / "l.json").read_text())
+            self.assertEqual(state["estimated_calls"], failing.calls - calls)
 
     def test_missing_pool_vectors_are_rebuilt(self):
         _, index = load_retrieval(self.encoder, self.retrieval_dir, data_dir=self.data_dir)

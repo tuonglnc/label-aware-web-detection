@@ -76,6 +76,12 @@ class SpendLedger:
         self.state["calls"] += 1
         self._save()
 
+    def record_unsettled(self, count, prompt_chars, max_output_tokens):
+        """Cộng ước tính xấu nhất cho `count` lượt không có usage nhưng có thể đã bị tính tiền
+        (chờ trả lời quá hạn, hoặc HTTP 200 mà nội dung hỏng)."""
+        for _ in range(count):
+            self.record(None, prompt_chars, max_output_tokens)
+
     def _save(self):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         data = dict(self.state, spent_usd_estimate=round(self.spent_usd, 6), limit_usd=self.limit_usd,

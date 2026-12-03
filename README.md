@@ -97,7 +97,7 @@ Chi phí API cho toàn bộ thực nghiệm trên (hơn 12.000 lượt gọi) kh
 │   ├── demo/                     #     app demo Streamlit: B và C, bật thêm A0 và C-gated
 │   ├── common/                   #     khóa thư mục chạy được trên Windows/Linux, chốt ngân sách
 │   ├── configs/                  #     data.json, llm/, experiments/ (20b), experiments_120b/
-│   ├── tests/                    #     97 bài kiểm thử tự động (không gọi API)
+│   ├── tests/                    #     100 bài kiểm thử tự động (không gọi API)
 │   ├── notebooks/                #     notebook khảo sát dữ liệu
 │   ├── data/                     #     dữ liệu (không có trên Git, tự tạo lại)
 │   └── artifacts/
