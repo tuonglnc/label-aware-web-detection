@@ -22,19 +22,36 @@ Tài liệu của đồ án, xếp theo thứ tự nên đọc. Tổng quan, k�
 | | [nhan_nhieu_lop_normal.md](experiments/nhan_nhieu_lop_normal.md) | Phân tích nhãn nhiễu ở lớp Normal |
 | | [cau_hinh_khoa_cai_tien.md](experiments/cau_hinh_khoa_cai_tien.md) | Khóa vòng cải tiến C trước khi chạy tập test mới |
 | | [cai_tien_pipeline_c.md](experiments/cai_tien_pipeline_c.md) | **Báo cáo vòng cải tiến C**: 6 phương pháp đã công bố, tập test mới, gộp 900 câu |
+| | [cau_hinh_khoa_pool_sach.md](experiments/cau_hinh_khoa_pool_sach.md) | Khóa B-cleanpool (bỏ ví dụ Normal nghi sai nhãn) trước khi chạy |
+| | [ket_qua_pool_sach.md](experiments/ket_qua_pool_sach.md) | Kết quả B-cleanpool |
+| | [cau_hinh_khoa_baseline_co_huan_luyen.md](experiments/cau_hinh_khoa_baseline_co_huan_luyen.md) | Khóa bộ phân loại hồi quy logistic trước khi chạy |
+| | [ket_qua_baseline_co_huan_luyen.md](experiments/ket_qua_baseline_co_huan_luyen.md) | Kết quả hồi quy logistic so với B |
+| | [ra_soat/huong_dan_ra_soat_36.md](experiments/ra_soat/huong_dan_ra_soat_36.md) | Hướng dẫn rà thủ công 36 request Normal đáng ngờ |
+| | [ra_soat/ket_qua_ra_soat_36.md](experiments/ra_soat/ket_qua_ra_soat_36.md) | Kết quả hai thành viên rà độc lập |
 | `plan/` | [ke_hoach_2_nguoi_11_10_den_14_11.md](plan/ke_hoach_2_nguoi_11_10_den_14_11.md) | Kế hoạch và phân công 11/10–14/11/2026 |
 | `midterm/` | [bao_cao_giua_ky.md](midterm/bao_cao_giua_ky.md) | Báo cáo giữa kỳ (Markdown); bản Word/PDF theo mẫu Khoa nằm cùng thư mục |
+| | [giai_thich_chuong_4_thuc_nghiem.md](midterm/giai_thich_chuong_4_thuc_nghiem.md) | Giải thích Chương 4 của báo cáo giữa kỳ bằng lời đơn giản |
+| `final/` | [TruongDinhTu_52300264_52300266_final.pdf](final/TruongDinhTu_52300264_52300266_final.pdf) | **Báo cáo cuối kỳ, bản chính thức** (bản Word cùng tên) |
+| | `TruongDinhTu_52300264_52300266.docx`/`.pdf` | Bản dựng bằng script, chưa có các phần chỉnh tay; không phải bản nộp |
+| | `Bao_cao_cuoi_ky_LabelAware.docx`/`.pdf` | Bản cũ hơn; không phải bản nộp |
+| | `Kehoach.xlsx` | Bảng kế hoạch |
 | `references/` | [link_papers.md](references/link_papers.md) | Danh sách bài báo tham khảo (kèm PDF) |
-| `word/` | `build_bao_cao_giua_ky.py`, `export_word.py` | Script dựng file Word theo mẫu Khoa và xuất PDF ([cài thư viện](word/requirements.txt)) |
+| `word/` | `build_bao_cao_giua_ky.py`, `build_bao_cao_cuoi_ky.py`, `export_word.py` | Script dựng file Word theo mẫu Khoa và xuất PDF ([cài thư viện](word/requirements.txt)) |
 
-Hình dùng trong báo cáo: [`dataset/figures/`](dataset/figures/) (hình dữ liệu) và [`word/figures/`](word/figures/) (sơ đồ pipeline, confusion matrix).
+Hình dùng trong báo cáo: [`dataset/figures/`](dataset/figures/) (hình dữ liệu) và [`word/figures/`](word/figures/) (sơ đồ pipeline, confusion matrix, biểu đồ so sánh các tập).
 
-Kết quả thực nghiệm dạng bảng nằm cạnh code, trong [`src/artifacts/reports/`](../src/artifacts/reports/): `validation/`, `test/`, `test_120b/`, `test_301_600/`, `validation_improve/`, `test_fresh/`, `pooled/`.
+Kết quả thực nghiệm dạng bảng nằm cạnh code, trong [`src/artifacts/reports/`](../src/artifacts/reports/): `validation/`, `test/`, `test_120b/`, `test_301_600/`, `validation_improve/`, `test_fresh/`, `pooled/`, `gating/`, `label_noise/`, `cleanpool/`, `supervised_baseline/`.
 
-**Dựng lại báo cáo Word** (Windows, cần Microsoft Word để cập nhật mục lục và xuất PDF):
+**Dựng lại báo cáo giữa kỳ** (Windows, cần Microsoft Word để cập nhật mục lục và xuất PDF):
 
 ```bash
 pip install -r reports/word/requirements.txt
 python reports/word/build_bao_cao_giua_ky.py
 python reports/word/export_word.py reports/midterm/Bao_cao_giua_ky_LabelAware.docx
+```
+
+**Lưu ý với báo cáo cuối kỳ:** bản `_final` được chỉnh tay, không còn khớp với `build_bao_cao_cuoi_ky.py`. Không dùng kết quả của script để ghi đè lên bản `_final`. Muốn cập nhật mục lục và PDF sau khi sửa tay thì chạy:
+
+```bash
+python reports/word/export_word.py reports/final/TruongDinhTu_52300264_52300266_final.docx
 ```
