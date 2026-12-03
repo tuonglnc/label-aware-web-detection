@@ -35,7 +35,7 @@ Tài liệu của đồ án, xếp theo thứ tự nên đọc. Tổng quan, k�
 | | `TruongDinhTu_52300264_52300266.docx`/`.pdf` | Bản dựng bằng script, chưa có các phần chỉnh tay; không phải bản nộp |
 | | `Bao_cao_cuoi_ky_LabelAware.docx`/`.pdf` | Bản cũ hơn; không phải bản nộp |
 | | `Kehoach.xlsx` | Bảng kế hoạch |
-| `references/` | [link_papers.md](references/link_papers.md) | Danh sách bài báo tham khảo (kèm PDF) |
+| `references/` | [link_papers.md](references/link_papers.md) | Danh sách bài báo tham khảo (kèm link PDF) |
 | `word/` | `build_bao_cao_giua_ky.py`, `build_bao_cao_cuoi_ky.py`, `export_word.py` | Script dựng file Word theo mẫu Khoa và xuất PDF ([cài thư viện](word/requirements.txt)) |
 
 Hình dùng trong báo cáo: [`dataset/figures/`](dataset/figures/) (hình dữ liệu) và [`word/figures/`](word/figures/) (sơ đồ pipeline, confusion matrix, biểu đồ so sánh các tập).
