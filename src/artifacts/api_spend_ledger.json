@@ -1,10 +1,10 @@
 {
-  "input_tokens": 17323288,
-  "output_tokens": 561613,
-  "calls": 12792,
+  "input_tokens": 17334188,
+  "output_tokens": 562150,
+  "calls": 12803,
   "estimated_calls": 0,
   "max_tokens_per_char": 0.5312925170068027,
-  "spent_usd_estimate": 2.935461,
+  "spent_usd_estimate": 2.937418,
   "limit_usd": 4.5,
   "note": "Estimated with the (deliberately high) prices in the budget config; real cost is lower."
 }
