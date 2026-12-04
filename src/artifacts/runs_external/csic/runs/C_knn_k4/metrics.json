@@ -1,0 +1,141 @@
+{
+  "n": 300,
+  "accuracy": 0.5466666666666666,
+  "macro_f1": 0.44768469423824675,
+  "weighted_f1": 0.44768469423824675,
+  "coverage": 1.0,
+  "per_class": {
+    "NORMAL": {
+      "precision": 0.5681818181818182,
+      "recall": 1.0,
+      "f1": 0.7246376811594203,
+      "support": 150
+    },
+    "SQL_INJECTION": {
+      "precision": 1.0,
+      "recall": 0.09333333333333334,
+      "f1": 0.17073170731707318,
+      "support": 150
+    },
+    "PATH_TRAVERSAL": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "CODE_INJECTION": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "HTTP_RESPONSE_SPLITTING": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    },
+    "OS_COMMAND_INJECTION": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 0
+    }
+  },
+  "confusion_matrix": {
+    "rows": [
+      "NORMAL",
+      "SQL_INJECTION",
+      "PATH_TRAVERSAL",
+      "CODE_INJECTION",
+      "HTTP_RESPONSE_SPLITTING",
+      "OS_COMMAND_INJECTION"
+    ],
+    "columns": [
+      "NORMAL",
+      "SQL_INJECTION",
+      "PATH_TRAVERSAL",
+      "CODE_INJECTION",
+      "HTTP_RESPONSE_SPLITTING",
+      "OS_COMMAND_INJECTION",
+      "__INVALID_OR_ERROR__"
+    ],
+    "counts": [
+      [
+        150,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        114,
+        14,
+        6,
+        3,
+        6,
+        7,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "normal_false_positive_rate": 0.0,
+  "status_counts": {
+    "ok": 300
+  },
+  "invalid_output_rate": 0.0,
+  "backend_error_rate": 0.0,
+  "lcr_at_k": 0.35,
+  "cost": {
+    "llm_calls_per_query": 1,
+    "mean_total_tokens": 1284.56,
+    "mean_prior_tokens": null,
+    "token_samples": 300,
+    "mean_latency_seconds": 0.6220093333333326,
+    "p95_latency_seconds": 0.8732
+  },
+  "experiment_kind": "llm",
+  "run_key": "3918defab8fb237ef3bd09d6ecf53a09141f779fb4a48dd9a1c3f1fab871d9f8",
+  "pipeline": "C",
+  "split": "development",
+  "complete": true,
+  "n_selected": 300
+}
