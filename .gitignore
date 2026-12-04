@@ -22,8 +22,10 @@ src/artifacts/data/reproduce/
 src/artifacts/retrieval/*/pool_vectors.npy
 src/artifacts/reports/supervised_baseline/vectors/
 
-# Kết quả thử nghiệm với mock và log chạy tạm
+# Kết quả thử nghiệm với mock, chạy thử theo readme.txt và log chạy tạm
 src/artifacts/runs_mock/
+src/artifacts/runs_thu/
+src/artifacts/reports_thu/
 src/artifacts/reports_mock/
 src/artifacts/runs_external/*/runs_mock/
 src/artifacts/runs_external/*/run_log_mock.jsonl

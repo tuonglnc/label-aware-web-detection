@@ -1,7 +1,9 @@
 """Dựng báo cáo CUỐI KỲ trên nền bản Word giữa kỳ (bản nhóm đã chỉnh tay).
 
     python reports/word/build_bao_cao_cuoi_ky.py
-    python reports/word/export_word.py reports/final/Bao_cao_cuoi_ky_LabelAware.docx   # cập nhật mục lục + PDF
+    python reports/word/export_word.py reports/final/TruongDinhTu_52300264_52300266.docx   # cập nhật mục lục + PDF
+
+File dựng ra chưa có các phần chỉnh tay nên không commit; bản nộp là ..._final.docx.
 
 Giữ nguyên bìa, lời cảm ơn, cam đoan, Chương 1–2 của bản giữa kỳ. Thay tóm tắt/abstract,
 bổ sung Chương 3 (công trình liên quan, C-gated), viết mới Chương 4 (toàn bộ thực nghiệm),

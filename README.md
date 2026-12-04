@@ -85,6 +85,7 @@ Chi phí API cho toàn bộ thực nghiệm trên (hơn 14.000 lượt gọi) kh
 ```text
 .
 ├── README.md
+├── readme.txt                    # hướng dẫn cài và chạy dạng văn bản thuần (kèm bài nộp)
 ├── requirements.txt              # thư viện cho code thí nghiệm
 ├── requirements-demo.txt         # thêm Streamlit cho app demo
 ├── env.example                   # mẫu file .env (key để trống)
@@ -100,7 +101,7 @@ Chi phí API cho toàn bộ thực nghiệm trên (hơn 14.000 lượt gọi) kh
 │   ├── configs/                  #     data.json, llm/, experiments/ (20b), experiments_120b/
 │   ├── tests/                    #     103 bài kiểm thử tự động (không gọi API)
 │   ├── notebooks/                #     notebook khảo sát dữ liệu
-│   ├── data/                     #     dữ liệu (không có trên Git, tự tạo lại)
+│   ├── data/                     #     dataset gốc và đã xử lý (không có trên Git vì file > 100MB; có trong bài nộp)
 │   └── artifacts/
 │       ├── data/                 #     thống kê, audit rò rỉ, kiểm chứng tái lập
 │       ├── retrieval/minilm/     #     neighbors và đánh giá retrieval/kNN
@@ -137,7 +138,8 @@ python -m src.experiments.eval_retrieval --retrieval src/artifacts/retrieval/min
 bash src/experiments/run_suite.sh validation
 EXTRA=1 bash src/experiments/run_suite.sh validation
 # 5. So sánh
-python -m src.analysis.compare --split validation --runs "src/artifacts/runs/validation/*" --output src/artifacts/reports/validation
+# (ghi ra thư mục mới: runs/validation có cả run của vòng cải tiến, ghi vào reports/validation sẽ đè bảng gốc)
+python -m src.analysis.compare --split validation --runs "src/artifacts/runs/validation/*" --output src/artifacts/reports_thu/validation
 ```
 
 Muốn thử luồng mà không tốn API, dùng LLM giả: `--llm src/configs/llm/mock.json` với `run_llm` (xem hướng dẫn).
