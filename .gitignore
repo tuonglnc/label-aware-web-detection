@@ -34,6 +34,9 @@ src/artifacts/runs_external/analysis_mock.json
 src/artifacts/runs_external/*/data/pool_subset.jsonl
 src/artifacts/runs_*_log.txt
 
+# Báo cáo dựng bằng script (bản nộp nằm ở reports/final/)
+reports/word/out/
+
 # File tạm
 .run.lock
 *.tmp

@@ -1,9 +1,10 @@
 """Dựng báo cáo CUỐI KỲ trên nền bản Word giữa kỳ (bản nhóm đã chỉnh tay).
 
     python reports/word/build_bao_cao_cuoi_ky.py
-    python reports/word/export_word.py reports/final/TruongDinhTu_52300264_52300266.docx   # cập nhật mục lục + PDF
+    python reports/word/export_word.py reports/word/out/Bao_cao_cuoi_ky_script.docx   # cập nhật mục lục + PDF
 
-File dựng ra chưa có các phần chỉnh tay nên không commit; bản nộp là ..._final.docx.
+File dựng ra nằm trong reports/word/out/ (không commit), chưa có các phần chỉnh tay.
+Bản nộp là reports/final/TruongDinhTu_52300264_52300266.docx; script không ghi vào đó.
 
 Giữ nguyên bìa, lời cảm ơn, cam đoan, Chương 1–2 của bản giữa kỳ. Thay tóm tắt/abstract,
 bổ sung Chương 3 (công trình liên quan, C-gated), viết mới Chương 4 (toàn bộ thực nghiệm),
@@ -25,9 +26,9 @@ WORD = ROOT / "reports/word"
 # Bản nền: bản Word của Katun (Chương 1–3 mới, ngày 26/11/2026). Script giữ nguyên Chương 1–3 và dựng lại từ Chương 4.
 BASE = WORD / "tpl" / "ban_nen_katun.docx"
 # Bản báo cáo đúng format không có các ô "Nói ngắn gọn" / "Điều rút ra". Đặt KEEP_BOXES=1 để dựng
-# bản giữ các ô này, lưu ở reports/final/TEMP/ (chỉ để tham khảo, không nộp).
+# bản giữ các ô này, lưu ở reports/word/out/TEMP/ (chỉ để tham khảo, không nộp).
 KEEP_BOXES = os.environ.get("KEEP_BOXES") == "1"
-OUT = ROOT / "reports" / "final" / ("TEMP" if KEEP_BOXES else "") / "TruongDinhTu_52300264_52300266.docx"
+OUT = WORD / "out" / ("TEMP" if KEEP_BOXES else "") / "Bao_cao_cuoi_ky_script.docx"
 FIG = WORD / "figures"
 ART = ROOT / "src/artifacts"
 

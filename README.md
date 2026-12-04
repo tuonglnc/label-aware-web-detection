@@ -4,7 +4,7 @@
 
 LLM được dùng nguyên trạng qua API (**inference-only**), không huấn luyện hay fine-tune. Riêng mốc so sánh bổ sung có một bộ phân loại hồi quy logistic được huấn luyện trên embedding của 3.000 ví dụ trong pool.
 
-**Bắt đầu đọc:** [Báo cáo cuối kỳ (PDF)](reports/final/TruongDinhTu_52300264_52300266_final.pdf) · [Hướng dẫn đọc và chạy code](reports/guides/huong_dan_doc_va_chay_code.md) · [Mục lục tài liệu](reports/README.md) · [Báo cáo giữa kỳ](reports/midterm/bao_cao_giua_ky.md)
+**Bắt đầu đọc:** [Báo cáo cuối kỳ (PDF)](reports/final/TruongDinhTu_52300264_52300266.pdf) · [Hướng dẫn đọc và chạy code](reports/guides/huong_dan_doc_va_chay_code.md) · [Mục lục tài liệu](reports/README.md) · [Báo cáo giữa kỳ](reports/midterm/bao_cao_giua_ky.md)
 
 **Sơ đồ hệ thống:** [Workflow, các pipeline và code flow](reports/guides/so_do_workflow_pipeline_code_flow.md) — sơ đồ Mermaid từ chuẩn bị dữ liệu đến retrieval, LLM, resume và phân tích kết quả. **Đọc hiểu code chi tiết:** [lần theo từng command đến từng hàm](reports/guides/huong_dan_doc_hieu_code.md).
 
