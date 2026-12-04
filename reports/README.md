@@ -35,8 +35,7 @@ Tài liệu của đồ án, xếp theo thứ tự nên đọc. Tổng quan, k�
 | `plan/` | [ke_hoach_2_nguoi_11_10_den_14_11.md](plan/ke_hoach_2_nguoi_11_10_den_14_11.md) | Kế hoạch và phân công 11/10–14/11/2026 |
 | `midterm/` | [bao_cao_giua_ky.md](midterm/bao_cao_giua_ky.md) | Báo cáo giữa kỳ (Markdown); bản Word/PDF theo mẫu Khoa nằm cùng thư mục |
 | | [giai_thich_chuong_4_thuc_nghiem.md](midterm/giai_thich_chuong_4_thuc_nghiem.md) | Giải thích Chương 4 của báo cáo giữa kỳ bằng lời đơn giản |
-| `final/` | [TruongDinhTu_52300264_52300266_final.pdf](final/TruongDinhTu_52300264_52300266_final.pdf) | **Báo cáo cuối kỳ, bản chính thức** (bản Word cùng tên) |
-| | `Kehoach.xlsx` | Bảng kế hoạch |
+| `final/` | [TruongDinhTu_52300264_52300266.pdf](final/TruongDinhTu_52300264_52300266.pdf) | **Báo cáo cuối kỳ, bản nộp** (bản Word cùng tên) |
 | `references/` | [link_papers.md](references/link_papers.md) | Danh sách bài báo tham khảo (kèm link PDF) |
 | `word/` | `build_bao_cao_giua_ky.py`, `build_bao_cao_cuoi_ky.py`, `export_word.py` | Script dựng file Word theo mẫu Khoa và xuất PDF ([cài thư viện](word/requirements.txt)) |
 
@@ -52,8 +51,8 @@ python reports/word/build_bao_cao_giua_ky.py
 python reports/word/export_word.py reports/midterm/Bao_cao_giua_ky_LabelAware.docx
 ```
 
-**Lưu ý với báo cáo cuối kỳ:** bản `_final` được chỉnh tay, không còn khớp với `build_bao_cao_cuoi_ky.py`. Không dùng kết quả của script để ghi đè lên bản `_final`. Muốn cập nhật mục lục và PDF sau khi sửa tay thì chạy:
+**Lưu ý với báo cáo cuối kỳ:** bản nộp trong `final/` được chỉnh tay, không còn khớp với `build_bao_cao_cuoi_ky.py`. Script chỉ ghi ra `word/out/` (không commit), không đụng đến bản nộp. Muốn cập nhật mục lục và PDF sau khi sửa tay thì chạy:
 
 ```bash
-python reports/word/export_word.py reports/final/TruongDinhTu_52300264_52300266_final.docx
+python reports/word/export_word.py reports/final/TruongDinhTu_52300264_52300266.docx
 ```
