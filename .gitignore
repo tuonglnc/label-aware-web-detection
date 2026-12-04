@@ -25,6 +25,11 @@ src/artifacts/reports/supervised_baseline/vectors/
 # Kết quả thử nghiệm với mock và log chạy tạm
 src/artifacts/runs_mock/
 src/artifacts/reports_mock/
+src/artifacts/runs_external/*/runs_mock/
+src/artifacts/runs_external/*/run_log_mock.jsonl
+src/artifacts/runs_external/analysis_mock.json
+# Bản sao pool SR-BH cho thí nghiệm chuyển miền (tạo lại bằng ext_run.py prepare)
+src/artifacts/runs_external/*/data/pool_subset.jsonl
 src/artifacts/runs_*_log.txt
 
 # File tạm

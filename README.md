@@ -23,7 +23,7 @@ Mọi pipeline dùng chung một LLM (Groq `openai/gpt-oss-20b`, temperature 0, 
 | C-oracle | Như C nhưng prior = nhãn thật | Chỉ để phân tích: mức trần nếu prior luôn đúng |
 | C-gated | Như C khi nhãn prior chiếm từ 70% phiếu kNN, ngược lại chọn như B | Chỉ dùng prior khi đủ tự tin |
 
-Các phương án bổ sung: sáu cách chọn ví dụ đã công bố ([vòng cải tiến](reports/experiments/cai_tien_pipeline_c.md)), B-cleanpool (bỏ ví dụ Normal nghi sai nhãn khỏi pool, [kết quả](reports/experiments/ket_qua_pool_sach.md)) và bộ phân loại hồi quy logistic ([kết quả](reports/experiments/ket_qua_baseline_co_huan_luyen.md)).
+Các phương án bổ sung: sáu cách chọn ví dụ đã công bố ([vòng cải tiến](reports/experiments/cai_tien_pipeline_c.md)), B-cleanpool (bỏ ví dụ Normal nghi sai nhãn khỏi pool, [kết quả](reports/experiments/ket_qua_pool_sach.md)) và bộ phân loại hồi quy logistic ([kết quả](reports/experiments/ket_qua_baseline_co_huan_luyen.md)). Ngoài ra có một phép kiểm tra chuyển miền trên CSIC 2010 và ECML/PKDD 2007 khi chỉ dùng kho ví dụ SR-BH 2020 ([CSIC](reports/experiments/ket_qua_csic2010.md), [ECML](reports/experiments/ket_qua_ecml_pkdd.md), [các phương án LLM](reports/experiments/ket_qua_llm_chuyen_mien.md)).
 
 ```text
 HTTP request ──► embedding ──► top-30 ứng viên từ pool (kèm nhãn)
@@ -65,7 +65,7 @@ Ba tập độc lập, mỗi tập 300 request. Cột cuối là chênh lệch M
 | C-oracle (phân tích) | 0,900 | — | 0,866 | **+0,026** (600), p = 0,004 |
 | Hồi quy logistic (có huấn luyện) | 0,883 | 0,883 | 0,904 | +0,029 (900), p = 0,036 |
 
-p là p-value của kiểm định McNemar. Số liệu: [`src/artifacts/reports/`](src/artifacts/reports/) (`test/`, `test_301_600/`, `test_fresh/`, `pooled/`, `supervised_baseline/`).
+p là p-value của kiểm định McNemar. Số liệu: [`src/artifacts/reports/`](src/artifacts/reports/) (`test/`, `test_301_600/`, `test_fresh/`, `pooled/`, `supervised_baseline/`, `csic_2010_eval/`, `ecml_pkdd_eval/`) và [`src/artifacts/runs_external/`](src/artifacts/runs_external/) (LLM chuyển miền).
 
 ## Kết luận chính
 
@@ -76,8 +76,9 @@ p là p-value của kiểm định McNemar. Số liệu: [`src/artifacts/reports
 5. Bộ phân loại hồi quy logistic trên cùng 3.000 ví dụ **không kém B**: ngang ở hai tập và cao hơn ở tập test mới. Đề tài không kết luận rằng LLM tốt hơn hướng có huấn luyện.
 6. Nhãn Normal của bộ dữ liệu có nhiễu: hai thành viên rà độc lập 36 request đáng ngờ, cùng xác nhận 32 request có mã tấn công ([kết quả rà soát](reports/experiments/ra_soat/ket_qua_ra_soat_36.md)).
 7. Trên test 1–300, đổi sang model lớn hơn gpt-oss-120b không làm đổi kết luận ([thí nghiệm bổ sung](reports/experiments/thi_nghiem_bo_sung_120b.md)).
+8. Chuyển miền (300 request mỗi bộ): hồi quy logistic và kNN học trên SR-BH 2020 chuyển sang bộ khác kém; LLM không ví dụ (A0) đạt Macro-F1 0,766 trên ECML/PKDD 2007 so với 0,228 của hồi quy logistic, nhưng không hơn kNN trên CSIC 2010. Ví dụ lấy từ SR-BH (B, C) không giúp thêm trên cả hai bộ.
 
-Chi phí API cho toàn bộ thực nghiệm trên (hơn 12.000 lượt gọi) khoảng 1,5–1,7 USD theo giá tham khảo. Sổ chi phí tính theo giá gấp đôi nên ghi cao hơn: [`api_spend_ledger.json`](src/artifacts/api_spend_ledger.json) (20b), [`api_spend_ledger_120b.json`](src/artifacts/api_spend_ledger_120b.json) (120b).
+Chi phí API cho toàn bộ thực nghiệm trên (hơn 14.000 lượt gọi) khoảng 1,9 USD theo giá tham khảo. Sổ chi phí tính theo giá gấp đôi nên ghi cao hơn: [`api_spend_ledger.json`](src/artifacts/api_spend_ledger.json) (20b), [`api_spend_ledger_120b.json`](src/artifacts/api_spend_ledger_120b.json) (120b).
 
 ## Cấu trúc repo
 
@@ -93,11 +94,11 @@ Chi phí API cho toàn bộ thực nghiệm trên (hơn 12.000 lượt gọi) kh
 │   ├── retrieval/                # (2) embedding, index, kNN, các cách chọn ví dụ
 │   ├── experiments/              # (3) build_retrieval, eval_retrieval, run_llm, run_suite.sh, analyze_gating
 │   ├── llm/                      #     client gọi API (Groq, tương thích OpenAI) + parser nhãn
-│   ├── analysis/                 # (4) metric, bootstrap, McNemar, gộp tập, nhãn nhiễu, hồi quy logistic
+│   ├── analysis/                 # (4) metric, bootstrap, McNemar, gộp tập, nhãn nhiễu, hồi quy logistic, chuyển miền
 │   ├── demo/                     #     app demo Streamlit: B và C, bật thêm A0 và C-gated
 │   ├── common/                   #     khóa thư mục chạy được trên Windows/Linux, chốt ngân sách
 │   ├── configs/                  #     data.json, llm/, experiments/ (20b), experiments_120b/
-│   ├── tests/                    #     100 bài kiểm thử tự động (không gọi API)
+│   ├── tests/                    #     103 bài kiểm thử tự động (không gọi API)
 │   ├── notebooks/                #     notebook khảo sát dữ liệu
 │   ├── data/                     #     dữ liệu (không có trên Git, tự tạo lại)
 │   └── artifacts/
@@ -105,6 +106,7 @@ Chi phí API cho toàn bộ thực nghiệm trên (hơn 12.000 lượt gọi) kh
 │       ├── retrieval/minilm/     #     neighbors và đánh giá retrieval/kNN
 │       ├── runs/                 #     dự đoán: validation, test, test_301_600, test_fresh và các lần chạy lại
 │       ├── runs_120b/            #     dự đoán với gpt-oss-120b (test)
+│       ├── runs_external/        #     LLM trên CSIC 2010 và ECML/PKDD 2007 (code, mẫu, dự đoán)
 │       └── reports/              #     bảng so sánh, gộp tập, gating, nhãn nhiễu, hồi quy logistic
 ├── reports/                      # tài liệu, báo cáo — xem reports/README.md
 └── workspace/                    # ghi chép làm việc của hai thành viên

@@ -1,0 +1,249 @@
+{
+  "setup": {
+    "train": "SR-BH 2020 pool_subset (3.000 request, 6 lớp, 500/lớp)",
+    "eval": "CSIC 2010 normalTrafficTest + anomalousTrafficTest",
+    "eval_files": [
+      "normalTrafficTest.txt",
+      "anomalousTrafficTest.txt"
+    ],
+    "mirror_commit": "424c6e1c1951570473d9d6c0227eaaac6fdd6d02",
+    "encoder": {
+      "encoder": "sentence-transformers",
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "max_seq_length": 256,
+      "view": "embedding_view-v1"
+    },
+    "mapping": "NORMAL -> normal; SQL_INJECTION, PATH_TRAVERSAL, CODE_INJECTION, HTTP_RESPONSE_SPLITTING, OS_COMMAND_INJECTION -> attack; CSIC ANOMALOUS = attack",
+    "sample_fraction_per_file": 0.1,
+    "sample_seed": 42,
+    "header_schema": [
+      "Host",
+      "User-Agent",
+      "Referer",
+      "Origin",
+      "Cookie",
+      "Content-Type",
+      "Accept",
+      "Accept-Language",
+      "Accept-Encoding",
+      "DNT",
+      "Connection"
+    ],
+    "csic_used_for_training_or_tuning": false,
+    "lr_c_grid_validation_macro_f1_sr_bh": {
+      "0.01": 0.6265217911587935,
+      "0.1": 0.7036957482797064,
+      "1.0": 0.826188312770022,
+      "10.0": 0.8436962023887724,
+      "100.0": 0.8506039220269689
+    },
+    "lr_chosen_c": 100.0,
+    "knn_k": 5,
+    "knn_weighted": true
+  },
+  "data": {
+    "records": 6106,
+    "by_truth": {
+      "normal": 3600,
+      "attack": 2506
+    },
+    "unique_request_texts": 6106,
+    "texts_with_both_labels": 0
+  },
+  "logistic_regression": {
+    "all_records": {
+      "n": 6106,
+      "attack_precision": 0.5273556231003039,
+      "attack_recall": 0.27693535514764567,
+      "attack_f1": 0.3631606488749346,
+      "accuracy": 0.6013756960366853,
+      "false_positive_rate": 0.17277777777777778,
+      "confusion": {
+        "rows_truth_cols_pred": [
+          "normal",
+          "attack"
+        ],
+        "normal": [
+          2978,
+          622
+        ],
+        "attack": [
+          1812,
+          694
+        ]
+      },
+      "tp": 694,
+      "fp": 622,
+      "tn": 2978,
+      "fn": 1812,
+      "roc_auc_attack_score": 0.6482514188170613,
+      "bootstrap": {
+        "attack_f1_95ci": [
+          0.3433466438286395,
+          0.3809293375443898
+        ],
+        "accuracy_95ci": [
+          0.5884376023583361,
+          0.6136586963642319
+        ],
+        "n_resamples": 1000
+      }
+    },
+    "predicted_sr_bh_class_by_csic_label": {
+      "normal": {
+        "NORMAL": 2978,
+        "CODE_INJECTION": 453,
+        "PATH_TRAVERSAL": 135,
+        "SQL_INJECTION": 15,
+        "HTTP_RESPONSE_SPLITTING": 11,
+        "OS_COMMAND_INJECTION": 8
+      },
+      "attack": {
+        "NORMAL": 1812,
+        "CODE_INJECTION": 447,
+        "PATH_TRAVERSAL": 154,
+        "SQL_INJECTION": 61,
+        "OS_COMMAND_INJECTION": 23,
+        "HTTP_RESPONSE_SPLITTING": 9
+      }
+    },
+    "unique_texts": {
+      "n": 6106,
+      "attack_precision": 0.5273556231003039,
+      "attack_recall": 0.27693535514764567,
+      "attack_f1": 0.3631606488749346,
+      "accuracy": 0.6013756960366853,
+      "false_positive_rate": 0.17277777777777778,
+      "confusion": {
+        "rows_truth_cols_pred": [
+          "normal",
+          "attack"
+        ],
+        "normal": [
+          2978,
+          622
+        ],
+        "attack": [
+          1812,
+          694
+        ]
+      },
+      "tp": 694,
+      "fp": 622,
+      "tn": 2978,
+      "fn": 1812,
+      "roc_auc_attack_score": 0.6482514188170613
+    }
+  },
+  "knn5": {
+    "all_records": {
+      "n": 6106,
+      "attack_precision": 0.5681458003169572,
+      "attack_recall": 0.5722266560255387,
+      "attack_f1": 0.5701789264413518,
+      "accuracy": 0.6459220438912545,
+      "false_positive_rate": 0.30277777777777776,
+      "confusion": {
+        "rows_truth_cols_pred": [
+          "normal",
+          "attack"
+        ],
+        "normal": [
+          2510,
+          1090
+        ],
+        "attack": [
+          1072,
+          1434
+        ]
+      },
+      "tp": 1434,
+      "fp": 1090,
+      "tn": 2510,
+      "fn": 1072,
+      "roc_auc_attack_score": 0.6534112574266205,
+      "bootstrap": {
+        "attack_f1_95ci": [
+          0.5534314453525,
+          0.5857061895885082
+        ],
+        "accuracy_95ci": [
+          0.6341303635768097,
+          0.6577178185391418
+        ],
+        "n_resamples": 1000
+      }
+    },
+    "predicted_sr_bh_class_by_csic_label": {
+      "normal": {
+        "NORMAL": 2510,
+        "OS_COMMAND_INJECTION": 680,
+        "HTTP_RESPONSE_SPLITTING": 347,
+        "PATH_TRAVERSAL": 59,
+        "SQL_INJECTION": 2,
+        "CODE_INJECTION": 2
+      },
+      "attack": {
+        "NORMAL": 1072,
+        "OS_COMMAND_INJECTION": 748,
+        "HTTP_RESPONSE_SPLITTING": 593,
+        "CODE_INJECTION": 51,
+        "PATH_TRAVERSAL": 33,
+        "SQL_INJECTION": 9
+      }
+    },
+    "unique_texts": {
+      "n": 6106,
+      "attack_precision": 0.5681458003169572,
+      "attack_recall": 0.5722266560255387,
+      "attack_f1": 0.5701789264413518,
+      "accuracy": 0.6459220438912545,
+      "false_positive_rate": 0.30277777777777776,
+      "confusion": {
+        "rows_truth_cols_pred": [
+          "normal",
+          "attack"
+        ],
+        "normal": [
+          2510,
+          1090
+        ],
+        "attack": [
+          1072,
+          1434
+        ]
+      },
+      "tp": 1434,
+      "fp": 1090,
+      "tn": 2510,
+      "fn": 1072,
+      "roc_auc_attack_score": 0.6534112574266205
+    }
+  },
+  "baseline_always_attack": {
+    "n": 6106,
+    "attack_precision": 0.4104159842777596,
+    "attack_recall": 1.0,
+    "attack_f1": 0.5819786344635393,
+    "accuracy": 0.4104159842777596,
+    "false_positive_rate": 1.0,
+    "confusion": {
+      "rows_truth_cols_pred": [
+        "normal",
+        "attack"
+      ],
+      "normal": [
+        0,
+        3600
+      ],
+      "attack": [
+        0,
+        2506
+      ]
+    },
+    "tp": 2506,
+    "fp": 3600,
+    "tn": 0,
+    "fn": 0
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "encoder": {
+    "encoder": "sentence-transformers",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "max_seq_length": 256,
+    "view": "embedding_view-v1"
+  },
+  "n_candidates": 50,
+  "inputs_sha256": {
+    "pool": "6dd9ad930e6286bc4cdaece1737833e643e289afe3506f1d1642bdf77c672d38"
+  }
+}

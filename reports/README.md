@@ -7,7 +7,7 @@ Tài liệu của đồ án, xếp theo thứ tự nên đọc. Tổng quan, k�
 | `project/` | [mo_ta_de_tai.md](project/mo_ta_de_tai.md) | Mô tả đề tài đã đăng ký (ngắn) |
 | | [tong_quan_de_tai.md](project/tong_quan_de_tai.md) | Câu hỏi nghiên cứu và thiết kế thí nghiệm |
 | `dataset/` | [khao_sat_sr_bh_2020.md](dataset/khao_sat_sr_bh_2020.md) | Khảo sát SR-BH 2020: phân bố lớp, payload thật, cặp request minh họa |
-| | [khao_sat_csic_2010.md](dataset/khao_sat_csic_2010.md) | Khảo sát CSIC 2010 (dataset được cân nhắc nhưng không dùng) |
+| | [khao_sat_csic_2010.md](dataset/khao_sat_csic_2010.md) | Khảo sát CSIC 2010 (không dùng làm dữ liệu chính; dùng để kiểm tra chuyển miền) |
 | | [quyet_dinh_dataset.md](dataset/quyet_dinh_dataset.md) | Vì sao chọn SR-BH 2020 và các giới hạn của nó |
 | | [huong_dan_xu_ly_du_lieu.md](dataset/huong_dan_xu_ly_du_lieu.md) | Tải dữ liệu, cách biểu diễn request, chia tập, audit rò rỉ |
 | | [ket_qua_xu_ly_du_lieu.md](dataset/ket_qua_xu_ly_du_lieu.md) | Kết quả xử lý dữ liệu và các vấn đề về nhãn |
@@ -26,6 +26,10 @@ Tài liệu của đồ án, xếp theo thứ tự nên đọc. Tổng quan, k�
 | | [ket_qua_pool_sach.md](experiments/ket_qua_pool_sach.md) | Kết quả B-cleanpool |
 | | [cau_hinh_khoa_baseline_co_huan_luyen.md](experiments/cau_hinh_khoa_baseline_co_huan_luyen.md) | Khóa bộ phân loại hồi quy logistic trước khi chạy |
 | | [ket_qua_baseline_co_huan_luyen.md](experiments/ket_qua_baseline_co_huan_luyen.md) | Kết quả hồi quy logistic so với B |
+| | [ket_qua_csic2010.md](experiments/ket_qua_csic2010.md) | Chuyển miền: hồi quy logistic và kNN học trên SR-BH, đánh giá trên CSIC 2010 |
+| | [ket_qua_ecml_pkdd.md](experiments/ket_qua_ecml_pkdd.md) | Chuyển miền: hồi quy logistic và kNN học trên SR-BH, đánh giá trên ECML/PKDD 2007 |
+| | [cau_hinh_khoa_llm_chuyen_mien.md](experiments/cau_hinh_khoa_llm_chuyen_mien.md) | Khóa cấu hình các phương án LLM trên CSIC 2010 và ECML/PKDD 2007 |
+| | [ket_qua_llm_chuyen_mien.md](experiments/ket_qua_llm_chuyen_mien.md) | Kết quả A0, B, C-kNN, C-LLM trên hai bộ dữ liệu khác |
 | | [ra_soat/huong_dan_ra_soat_36.md](experiments/ra_soat/huong_dan_ra_soat_36.md) | Hướng dẫn rà thủ công 36 request Normal đáng ngờ |
 | | [ra_soat/ket_qua_ra_soat_36.md](experiments/ra_soat/ket_qua_ra_soat_36.md) | Kết quả hai thành viên rà độc lập |
 | `plan/` | [ke_hoach_2_nguoi_11_10_den_14_11.md](plan/ke_hoach_2_nguoi_11_10_den_14_11.md) | Kế hoạch và phân công 11/10–14/11/2026 |
@@ -40,7 +44,7 @@ Tài liệu của đồ án, xếp theo thứ tự nên đọc. Tổng quan, k�
 
 Hình dùng trong báo cáo: [`dataset/figures/`](dataset/figures/) (hình dữ liệu) và [`word/figures/`](word/figures/) (sơ đồ pipeline, confusion matrix, biểu đồ so sánh các tập).
 
-Kết quả thực nghiệm dạng bảng nằm cạnh code, trong [`src/artifacts/reports/`](../src/artifacts/reports/): `validation/`, `test/`, `test_120b/`, `test_301_600/`, `validation_improve/`, `test_fresh/`, `pooled/`, `gating/`, `label_noise/`, `cleanpool/`, `supervised_baseline/`.
+Kết quả thực nghiệm dạng bảng nằm cạnh code, trong [`src/artifacts/reports/`](../src/artifacts/reports/): `validation/`, `test/`, `test_120b/`, `test_301_600/`, `validation_improve/`, `test_fresh/`, `pooled/`, `gating/`, `label_noise/`, `cleanpool/`, `supervised_baseline/`, `csic_2010_eval/`, `ecml_pkdd_eval/`. Kết quả LLM chuyển miền: [`src/artifacts/runs_external/`](../src/artifacts/runs_external/).
 
 **Dựng lại báo cáo giữa kỳ** (Windows, cần Microsoft Word để cập nhật mục lục và xuất PDF):
 
